@@ -169,7 +169,8 @@ gulp.task('server', function() {
     port: 3000,
     ui: false,
     routes: { '/': 'index.html' },
-    middleware: [ proxy.createProxyMiddleware('/api', {
+    middleware: [ proxy.createProxyMiddleware({
+      pathFilter: '/api',
       target: API_PROXY,
       pathRewrite: { '^/api': '' },
     }) ],
