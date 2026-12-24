@@ -44,10 +44,8 @@ docker build --build-arg version=2.5.0-beta.1 -t mushop-storefront:beta .
 Scripts and styles have the same names in every version since 2.4.0, so two of
 them can answer on one address.
 
-## Credits
-
-- Storefront based on templates by [Roman Chekurov](https://github.com/chekromul/uikit-ecommerce-template)
-
 ## License
 
-Apache License 2.0, see [LICENSE](LICENSE).
+Apache License 2.0, see [LICENSE](LICENSE). [NOTICE](NOTICE) names the earlier
+works that parts of the shop come from. The build puts it into `licenses.txt`,
+together with the licences of the packages in the scripts.

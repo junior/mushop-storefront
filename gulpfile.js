@@ -153,6 +153,19 @@ gulp.task('font', function() {
     .pipe(gulp.dest(`${opt.buildDir}/fonts`));
 });
 
+// NOTICE and the licences of the packages in the scripts go wherever the shop goes
+gulp.task('licenses', function(done) {
+  const texts = Object.keys(pkg.dependencies).map(name => {
+    const file = require.resolve(`${name}/package.json`);
+    const dir = path.dirname(file);
+    const license = fs.readdirSync(dir).find(f => /^licen[cs]e/i.test(f));
+    return `${name} ${require(file).version}\n\n${fs.readFileSync(path.join(dir, license), 'utf8').trim()}\n`;
+  });
+  const notice = fs.readFileSync(path.join(__dirname, 'NOTICE'), 'utf8');
+  fs.mkdirSync(opt.buildDir, { recursive: true });
+  fs.writeFile(`${opt.buildDir}/licenses.txt`, [notice, ...texts].join(`\n${'-'.repeat(72)}\n\n`), done);
+});
+
 // Server
 
 gulp.task('server', function() {
@@ -236,6 +249,7 @@ gulp.task('build', gulp.series(
     'copy',
     'images',
     'font',
+    'licenses',
   ),
   'times',
 ));
