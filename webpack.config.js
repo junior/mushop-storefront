@@ -1,10 +1,6 @@
 const path = require('path');
-const webpack = require('webpack');
 
-const pkg = require('./package.json');
 const buildDir = path.resolve(__dirname, 'build');
-
-const { NODE_ENV, VERSION } = process.env;
 
 /**
  * This config is extended by gulp
@@ -12,7 +8,6 @@ const { NODE_ENV, VERSION } = process.env;
 module.exports = {
   entry: {
     app: ['./src/scripts/app.js'],
-    charts: ['./src/scripts/charts.js'],
     uikit: ['./src/scripts/uikit.js'],
   },
   output: {
@@ -40,10 +35,4 @@ module.exports = {
       },
     ]
   },
-  plugins: [
-    new webpack.DefinePlugin({
-      VERSION: JSON.stringify(VERSION || pkg.version),
-      PRODUCTION: JSON.stringify(NODE_ENV === 'production'),
-    }),
-  ],
 };

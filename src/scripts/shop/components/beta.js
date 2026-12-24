@@ -10,7 +10,8 @@ export class MuBetaBanner {
   }
 
   render() {
-    const ver = this.mu.root.context.get('VERSION');
+    // the version of this page: during a rollout the script may come from another one
+    const ver = this.node.getAttribute(BETA_BANNER_ATTR);
     return /beta/i.test(ver) && this.view.render(this.node, `
       <div uk-alert class="uk-alert-warning">
         <p>You are viewing a beta version of MuShop: <span class="uk-text-bold">v{{ver}}</span>

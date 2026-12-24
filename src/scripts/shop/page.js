@@ -9,27 +9,20 @@ const pages = {
   '50x':      '50x.html',
   auth:       'auth.html',
   about:      'about.html',
-  article:    'article.html',
-  blog:       'blog.html',
-  brands:     'brands.html',
   cart:       'cart.html',
   catalog:    'catalog.html',
   category:   'category.html',
   checkout:   'checkout.html',
-  compare:    'compare.html',
   contact:    'contacts.html',
   customer:   'customer.html',
   delivery:   'delivery.html',
   error:      'error.html',
   faq:        'faq.html',
-  favorites:  'favorites.html',
   home:       'index.html',
-  news:       'news.html',
   orders:     'orders.html',
   personal:   'personal.html',
   product:    'product.html',
   settings:   'settings.html',
-  services:   'services.html',
   subcategory:'subcategory.html',
   reviews:    'reviews.html'
 };
@@ -38,7 +31,6 @@ const authPage = 'auth';
 const errPage = 'error';
 const nfPage = '404';
 const restricted = ['customer', 'personal', 'settings', 'orders', 'checkout'];
-const embedded = ['services'];
 
 export class PageController {
   constructor(document) {
@@ -104,10 +96,6 @@ export class PageController {
     } else {
       return current === nfPage ? router.go(nfPage) : this.setPage(current);
     }
-  }
-
-  isEmbedded() {
-    return !!embedded.filter(p => this.router().is(p)).length;
   }
 
   router() {

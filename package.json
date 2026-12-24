@@ -1,44 +1,34 @@
 {
   "name": "mushop-storefront",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "MuShop eCommerce demo",
   "license": "Apache-2.0",
   "scripts": {
     "start": "gulp",
     "server": "gulp server",
     "watch": "gulp watch",
-    "build": "gulp build:prod --production",
-    "lint": "eslint .",
-    "test": "jest"
+    "build": "gulp build --production"
   },
   "dependencies": {
     "axios": "^1.21.0",
     "core-js": "^3.47.0",
-    "echarts": "^6.1.0",
     "uikit": "3.25.5"
   },
   "devDependencies": {
     "@babel/core": "^7.29.6",
-    "@babel/eslint-parser": "^7.28.6",
     "@babel/preset-env": "^7.14.4",
+    "@fontsource-variable/quicksand": "^5.3.1",
     "autoprefixer": "^10.4.23",
-    "babel-jest": "^27.0.2",
     "babel-loader": "^8.2.2",
     "browser-sync": "^3.0.4",
     "del": "^6.0.0",
     "dotenv": "^10.0.0",
-    "eslint": "^7.27.0",
-    "eslint-plugin-jest": "^24.3.6",
     "gulp": "^5.0.1",
-    "gulp-cache": "^1.1.3",
     "gulp-csso": "^4.0.1",
     "gulp-less": "^5.0.0",
     "gulp-postcss": "^10.0.0",
     "gulp-pug": "^5.0.0",
-    "gulp-rev": "^9.0.0",
-    "gulp-rev-replace": "^0.4.4",
     "http-proxy-middleware": "^3.0.10",
-    "jest": "^30.2.0",
     "minimist": "^1.2.8",
     "postcss": "^8.5.23",
     "pug": "^3.0.3",
@@ -49,5 +39,8 @@
   "browserslist": [
     "last 2 versions",
     "not ie <= 9"
-  ]
+  ],
+  "engines": {
+    "node": ">=24"
+  }
 }

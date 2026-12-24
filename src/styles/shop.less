@@ -8,6 +8,13 @@
 // Variables
 @import "_settings.less";
 
+@font-face {
+  font-family: "Quicksand Variable";
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/quicksand-latin-wght-normal.woff2") format("woff2");
+}
+
 *[mu-cloak] {
   visibility: hidden;
 }
@@ -33,12 +40,6 @@ main {
   }
   &.short-footer {
     margin-bottom: @global-xlarge-margin;
-  }
-  &.embedded {
-    margin: 0!important;
-    figure {
-      margin: 0;
-    }
   }
 
   + footer {
@@ -412,75 +413,16 @@ main {
   }
 }
 
-// Services
-// 
-.mu-service-table {
-  img {
-    height: 40px;
-    width: auto;
-  }
-}
-
-.mu-tech {
-  border: 2px dashed @global-muted-color;
-  padding: @global-small-gutter;
-  box-sizing: border-box;
-  width: auto !important;
-  margin: @global-small-margin;
-
-  &.mu-tech-edge {
-    bottom: auto;
-    height: 20%;
-    right: 60%;
-    top: 40px;
-    @media (min-width: @breakpoint-medium) {
-      right: 64%;
-      height: 14.5%;
-    }
-  }
-
-  &.mu-tech-compute {
-    top: 18%;
-    bottom: 10%;
-    left: 20%;
-    right: 20%;
-    height: auto;
-    img {
-      margin: -@global-small-margin/2;
-      max-height: 40px !important;
-    }
-  }
-
-  &.mu-tech-oci {
-    border-color: @color-red;
-    margin: 0;
-  }
-  
-  &.mu-tech-oke {
-    border-color: @color-blue;
-    top: 32%;
-    height: auto;
-    right: 10%;
-    @media (min-width: @breakpoint-medium) {
-      top: 26%;
-    }
-    img {
-      margin: @global-small-margin;
-    }
-    .k8s-tools {
-      img {
-        max-height: 40px;
-        margin: @global-xsmall-margin;
-      }
-    }
-  }
-
-  img {
-    max-height: 50px;
-    @media (min-width: @breakpoint-medium) {
-      max-height: 70px;
-    }
-  }
+// Architecture drawing on the About page
+//
+.mu-map {
+  display: block;
+  width: 100%;
+  min-width: 700px;
+  path { fill: none; stroke: @global-muted-color; opacity: .55; stroke-width: 1.5; }
+  rect { fill: @global-background; stroke: @color-blue; stroke-width: 1.5; }
+  text { fill: @global-color; font: 500 15px @global-font-family; text-anchor: middle; dominant-baseline: central; }
+  .mu-map-data rect { stroke-dasharray: 5 4; stroke: @global-muted-color; }
 }
 
 

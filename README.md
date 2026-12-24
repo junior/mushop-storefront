@@ -1,79 +1,51 @@
 # MuShop Storefront
 
-Responsive eCommerce storefront single page application built on microservices
-architecture.
+The web shop of MuShop, a demo store for cats that is built from small services.
+This repository holds the pages. Products, carts and orders come from an API
+that the shop calls under `/api`.
 
-- Built using [UIkit](https://getuikit.com)
+## Build and run
 
-## Overview
-
-### Technologies
-
-The project leverages:
-
-- [UIkit](https://getuikit.com) UI components
-- [axios](https://www.npmjs.com/package/axios) Http client
-- [core-js](https://www.npmjs.com/package/core-js) ESNext features
-- [Pug](https://pugjs.org)
-- [Less](http://lesscss.org)
-- [Gulp](https://gulpjs.com)
-
-## Quick start
-
-### Dependencies
-
-| Name                                | Version |
-|-------------------------------------|---------|
-| [Docker](https://docker.com).       | >= 1.12 |
-| [Make](http://www.gnu.org/s/make)   | >= 3.81 |
-| [Node.js](https://nodejs.org)       | >= 20.9 |
-
-### Local
+Use Node.js 24 or newer.
 
 ```shell
-# start dependent microservices
-make services
-
-# start storefront
-npm install
-npm start
+npm ci --ignore-scripts
+npm run build
 ```
 
-### Docker
+The finished shop is in `build/`. To work on it, start the development server
+and tell it where the API is:
 
 ```shell
-# start storefront and all service layers
-make up
+API_PROXY=http://localhost:3001 npm start
 ```
 
-### Shutdown
+## Container image
 
 ```shell
-# stop all services
-make down
+docker build -t mushop-storefront .
+docker run --rm -p 8080:8080 mushop-storefront
 ```
 
-## Build
+The shop answers on port 8080, `/healthz` says whether it is up, and port 8888
+has the numbers of the web server. The image serves the pages only: a gateway in
+front of it has to send `/api` to the API. With a read-only root file system it
+needs a writable `/tmp`.
 
-Standard build
+## Two versions side by side
+
+A version that contains `beta` shows a banner, which makes it easy to see which
+version answered in a demo of a rollout or a service mesh:
 
 ```shell
-docker build -t mushop/storefront .
+docker build --build-arg version=2.5.0-beta.1 -t mushop-storefront:beta .
 ```
 
-The storefront also supports **BETA** build option where an override to the
-service semver can be provided as a build argument. When the supplied version
-matches `/beta/i`, a banner is shown in the storefront UI. This is used for the
-purpose of demonstrating service mesh
-
-```shell
-docker build --build-arg version=2.x-beta -t mushop/storefront .
-```
-
-## Credits
-
-- Storefront based on templates by [Roman Chekurov](https://github.com/chekromul/uikit-ecommerce-template)
+Scripts and styles have the same names in every version since 2.4.0, so two of
+them can answer on one address.
 
 ## License
 
-This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
+Apache License 2.0, see [LICENSE](LICENSE). [NOTICE](NOTICE) names the earlier
+works that parts of the shop come from. The build puts it into `licenses.txt`,
+together with the licences of the packages in the scripts.

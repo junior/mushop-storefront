@@ -1,17 +1,15 @@
 
 const gulp     = require('gulp'),
+  crypto       = require('crypto'),
   fs           = require('fs'),
   path         = require('path'),
   { Transform } = require('stream'),
   argv         = require('minimist')(process.argv.slice(2)),
   less         = require('gulp-less'),
-  rev          = require('gulp-rev'),
-  revReplace   = require('gulp-rev-replace'),
   sync         = require('browser-sync'),
   webpack      = require('webpack-stream'),
   del          = require('del'),
   sharp        = require('sharp'),
-  cache        = require('gulp-cache'),
   autoprefixer = require('autoprefixer'),
   postcss      = require('gulp-postcss'),
   csso         = require('gulp-csso'),
@@ -87,14 +85,6 @@ gulp.task('scripts', function() {
     }));
 });
 
-// Scripts Extras
-gulp.task('oda:copy', function() {
-  return gulp.src('src/scripts/oda/*')
-    .pipe(gulp.dest(`${opt.buildDir}/scripts/oda`))
-});
-
-gulp.task('extras', gulp.series('oda:copy'));
-
 // Images
 
 // copy images into build
@@ -133,7 +123,7 @@ function optimize() {
 // optimize images
 gulp.task('image:optimize', function() {
   return gulp.src(`${opt.buildDir}/images/**/*`, { encoding: false })
-    .pipe(cache(optimize()))
+    .pipe(optimize())
     .pipe(gulp.dest(`${opt.buildDir}/images`));
 });
 
@@ -145,8 +135,7 @@ gulp.task('copy', function() {
     'src/*',
     '!src/images/*',
     '!src/styles/*',
-    '!src/scripts/*',
-    '!src/scripts/oda/*'
+    '!src/scripts/*'
   ], {
     base: 'src',
     encoding: false
@@ -157,21 +146,25 @@ gulp.task('copy', function() {
     }));
 });
 
-// Revision
-gulp.task('rev', function() {
-  return gulp.src([`${opt.buildDir}/scripts/**/*.js`, `${opt.buildDir}/styles/**/*.css`], {base: opt.buildDir})
-    .pipe(rev())
-    .pipe(gulp.dest(opt.buildDir))
-    .pipe(rev.manifest())
-    .pipe(gulp.dest(opt.buildDir))
+// The font comes with the shop, so no page asks another host for it
+gulp.task('font', function() {
+  const dir = path.dirname(require.resolve('@fontsource-variable/quicksand/package.json'));
+  return gulp.src([`${dir}/files/quicksand-latin-wght-normal.woff2`, `${dir}/LICENSE`], { encoding: false })
+    .pipe(gulp.dest(`${opt.buildDir}/fonts`));
 });
 
-gulp.task('rev:replace', gulp.series('rev', function() {
-  const manifest = gulp.src(`${opt.buildDir}/rev-manifest.json`);
-  return gulp.src([`${opt.buildDir}/*.html`])
-    .pipe(revReplace({ manifest }))
-    .pipe(gulp.dest(opt.buildDir));
-}));
+// NOTICE and the licences of the packages in the scripts go wherever the shop goes
+gulp.task('licenses', function(done) {
+  const texts = Object.keys(pkg.dependencies).map(name => {
+    const file = require.resolve(`${name}/package.json`);
+    const dir = path.dirname(file);
+    const license = fs.readdirSync(dir).find(f => /^licen[cs]e/i.test(f));
+    return `${name} ${require(file).version}\n\n${fs.readFileSync(path.join(dir, license), 'utf8').trim()}\n`;
+  });
+  const notice = fs.readFileSync(path.join(__dirname, 'NOTICE'), 'utf8');
+  fs.mkdirSync(opt.buildDir, { recursive: true });
+  fs.writeFile(`${opt.buildDir}/licenses.txt`, [notice, ...texts].join(`\n${'-'.repeat(72)}\n\n`), done);
+});
 
 // Server
 
@@ -187,7 +180,6 @@ gulp.task('server', function() {
     middleware: [ proxy.createProxyMiddleware({
       pathFilter: '/api',
       target: API_PROXY,
-      pathRewrite: { '^/api': '' },
     }) ],
     server: {
       baseDir: opt.buildDir
@@ -199,12 +191,6 @@ gulp.task('server', function() {
 
 gulp.task('clean', function() {
   return del(opt.buildDir);
-});
-
-// Clear
-
-gulp.task('clear', function() {
-  return cache.clearAll();
 });
 
 // Watch
@@ -226,8 +212,7 @@ gulp.task('watch:copy', function() {
     'src/*',
     '!src/images/*',
     '!src/styles/*',
-    '!src/scripts/*',
-    '!src/scripts/oda/*'
+    '!src/scripts/*'
   ], gulp.series('copy'));
 });
 
@@ -240,6 +225,21 @@ gulp.task('watch', gulp.parallel(
 
 // Build
 
+// nginx tells two versions of a file apart by time and size only. So the time of
+// each file is made from its content, a day between 1970 and 2004: a changed file
+// gets another one, and an unchanged file keeps it in every version
+gulp.task('times', function(done) {
+  fs.readdirSync(opt.buildDir, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile())
+    .map(entry => path.join(entry.parentPath, entry.name))
+    .forEach(file => {
+      const hash = crypto.createHash('sha256').update(fs.readFileSync(file)).digest();
+      const time = hash.readUInt32BE() >>> 2;
+      fs.utimesSync(file, time, time);
+    });
+  done();
+});
+
 gulp.task('build', gulp.series(
   'clean',
   gulp.parallel(
@@ -248,11 +248,11 @@ gulp.task('build', gulp.series(
     'scripts',
     'copy',
     'images',
-    'extras',
-  )
+    'font',
+    'licenses',
+  ),
+  'times',
 ));
-
-gulp.task('build:prod', gulp.series('clear', 'build', 'rev:replace'));
 
 // Default
 
