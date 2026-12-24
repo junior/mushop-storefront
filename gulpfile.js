@@ -99,13 +99,13 @@ gulp.task('extras', gulp.series('oda:copy'));
 
 // copy images into build
 gulp.task('image:copy', function() {
-  return gulp.src('src/images/**/*')
+  return gulp.src('src/images/**/*', { encoding: false })
     .pipe(gulp.dest(`${opt.buildDir}/images`))
 });
 
 // optimize images 
 gulp.task('image:optimize', function(done) {
-  return gulp.src(`${opt.buildDir}/images/**/*`)
+  return gulp.src(`${opt.buildDir}/images/**/*`, { encoding: false })
     .pipe(cache(imagemin([
       pngquant({quality: [0.3, 0.5]}),
       imagemin.gifsicle({interlaced: true}),
@@ -133,7 +133,8 @@ gulp.task('copy', function() {
     '!src/scripts/*',
     '!src/scripts/oda/*'
   ], {
-    base: 'src'
+    base: 'src',
+    encoding: false
   })
     .pipe(gulp.dest(opt.buildDir))
     .pipe(sync.stream({
