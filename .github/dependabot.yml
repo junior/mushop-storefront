@@ -10,3 +10,15 @@ updates:
    directory: "/"
    schedule:
      interval: weekly
+ # npm: security updates only, all in one pull request. The limit of 0 turns the
+ # version updates off; security updates do not count against it.
+ - package-ecosystem: "npm"
+   directory: "/"
+   schedule:
+     interval: weekly
+   open-pull-requests-limit: 0
+   groups:
+     npm-security:
+       applies-to: security-updates
+       patterns:
+         - "*"
