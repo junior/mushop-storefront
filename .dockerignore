@@ -1,10 +1,7 @@
 .DS_Store
 .env
+.git
+.github
+.devcontainer
 build
-coverage
 node_modules
-Makefile
-
-# test support files
-test/docker-compose.yml
-test/Dockerfile

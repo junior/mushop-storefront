@@ -12,17 +12,13 @@ block vars
 html(lang="en")
   head
     include /partials/_head
-    //- link(rel="stylesheet" href="//fonts.googleapis.com/css?family=Roboto:400,500")
-    link(rel="stylesheet" href="https://fonts.googleapis.com/css?family=Quicksand:400,500")
     link(rel="stylesheet" href="styles/uikit.css")
     link(rel="stylesheet" href="styles/shop.css")
     //- uikit scripts
     script(src="scripts/uikit.js")
-    include /partials/_head-extras
 
   body
     div#app.uk-offcanvas-content
       block index
     //- shop scripts
     script(src="scripts/app.js" defer)
-    script(src="scripts/charts.js" defer async)

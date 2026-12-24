@@ -18,10 +18,8 @@ export class UserController {
     this.on('user.profile', p => this.context.set('global.profile', p));
     // initialize user when ready
     this.mu.on('ready', () => {
-      // suppress initial profile call for embedded content
-      return !this.mu.page.isEmbedded() &&
-        this.getUser()
-          .then(() => this.context.emit('user.ctx.ready'));
+      return this.getUser()
+        .then(() => this.context.emit('user.ctx.ready'));
     });
   }
 
