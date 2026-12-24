@@ -7,7 +7,7 @@ export class Badge {
 
   render(value) {
     return this.view.render(this.node, value && `
-      <span class="uk-badge">${value}</span>
-    `);
+      <span class="uk-badge">{{value}}</span>
+    `, { value });
   }
 }

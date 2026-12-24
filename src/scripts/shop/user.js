@@ -106,7 +106,7 @@ export class UserController {
 
   deleteAddress(address) {
     const { id } = address || {};
-    return Promise.resolve(id && this.mu.http.delete(`/addresses/${id}`))
+    return Promise.resolve(id && this.mu.http.delete(`/addresses/${encodeURIComponent(id)}`))
       .then(() => this._setAddress(null));
   }
 
@@ -132,7 +132,7 @@ export class UserController {
 
   deleteCard(card) {
     const { id } = card || {};
-    return Promise.resolve(id && this.mu.http.delete(`/cards/${id}`))
+    return Promise.resolve(id && this.mu.http.delete(`/cards/${encodeURIComponent(id)}`))
       .then(() => this._setCard(null));
   }
 }
@@ -215,7 +215,8 @@ export class UserToolbar extends MuMx.compose(null, [UserViewMixin, null, 'userT
 
   success(message) {
     this.loading(false);
-    this.mu.ui.notification(`<span uk-icon="icon: check"></span> ${message}`, {
+    this.mu.ui.notification(message, {
+      icon: 'check',
       status: 'success',
       pos: 'top-left',
     });
@@ -384,7 +385,7 @@ export class CustomerAccount extends MuMx.compose(null, UserViewMixin) {
     const { router, http } = this.mu;
     const { id } = router.queryparams() || { };
     this.render({ loading: true })
-      .then(() => http.get(`/customers${id ? `/${id}` : ''}`))
+      .then(() => http.get(`/customers${id ? `/${encodeURIComponent(id)}` : ''}`))
       .then(res => {
         const data = res.data;
         const result = [].concat(res.data._embedded ? res.data._embedded.customer : res.data);

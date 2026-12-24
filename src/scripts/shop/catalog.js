@@ -30,7 +30,7 @@ export function normalizeProduct(product, config) {
   const imageUrl = src => getStaticUrl(src, config.cdn);
 
   // create route link
-  product.href = `product.html?id=${product.id}`;
+  product.href = `product.html?id=${encodeURIComponent(product.id)}`;
   // map product images from API to the respective ingress
   product.imageUrl = (product.imageUrl || []).map(imageUrl);
   product.image = product.imageUrl[0];
@@ -94,7 +94,7 @@ export class CatalogController {
   product(id) {
     const { http } = this.mu;
     return this.config().then(config => 
-      http.get(`${this._serviceUri}/${id}`)
+      http.get(`${this._serviceUri}/${encodeURIComponent(id)}`)
         .then(this._handleRes)
         .then(sku => normalizeProduct(sku, config))
     );

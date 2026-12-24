@@ -4,7 +4,7 @@ include ../mixins/_price
 //- Media
 div.tm-product-card-media.uk-background-default
   div.tm-ratio.tm-ratio-4-3
-    a.tm-media-box(href="product.html?id={{product.id}}" mu-route)
+    a.tm-media-box(href="{{product.href}}" mu-route)
 
       //- Image
       figure.tm-media-box-wrap
@@ -28,7 +28,7 @@ div.tm-product-card-body
 
     //- Title
     h3.tm-product-card-title
-      a.uk-link-heading(href="product.html?id={{product.id}}" mu-route mu-html="product.name")
+      a.uk-link-heading(href="{{product.href}}" mu-route mu-html="product.name")
 
     //- short desc
     div.uk-text-meta.uk-text-truncate.tm-product-card-description(

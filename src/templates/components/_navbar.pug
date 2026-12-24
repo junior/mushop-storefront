@@ -128,7 +128,8 @@ div.uk-navbar-container.tm-navbar-container(uk-sticky="cls-active: tm-navbar-con
       //- Cart
       a.uk-navbar-item.uk-link-muted.tm-navbar-button(
         uk-toggle="target: #cart-offcanvas"
-        onclick="return false")
+        href="cart.html")
         +icon("cart", 1.4)
+        span.uk-hidden-visually Cart
         span(mu-cart-badge)
           //- span.uk-badge 2
