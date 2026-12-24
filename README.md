@@ -26,6 +26,7 @@ The project leverages:
 |-------------------------------------|---------|
 | [Docker](https://docker.com).       | >= 1.12 |
 | [Make](http://www.gnu.org/s/make)   | >= 3.81 |
+| [Node.js](https://nodejs.org)       | >= 20.9 |
 
 ### Local
 

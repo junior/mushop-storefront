@@ -1,4 +1,4 @@
-FROM node:16-alpine
+FROM node:20-alpine
 	# checkov:skip=CKV_DOCKER_2: Local Development Image, not intended for production use
 	# checkov:skip=CKV_DOCKER_3: Local Development Image, not intended for production use
 EXPOSE 3000
