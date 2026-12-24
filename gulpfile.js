@@ -2,6 +2,7 @@
 const gulp     = require('gulp'),
   fs           = require('fs'),
   path         = require('path'),
+  { Transform } = require('stream'),
   argv         = require('minimist')(process.argv.slice(2)),
   less         = require('gulp-less'),
   rev          = require('gulp-rev'),
@@ -9,8 +10,7 @@ const gulp     = require('gulp'),
   sync         = require('browser-sync'),
   webpack      = require('webpack-stream'),
   del          = require('del'),
-  imagemin     = require('gulp-imagemin'),
-  pngquant     = require('imagemin-pngquant'),
+  sharp        = require('sharp'),
   cache        = require('gulp-cache'),
   autoprefixer = require('autoprefixer'),
   postcss      = require('gulp-postcss'),
@@ -99,26 +99,41 @@ gulp.task('extras', gulp.series('oda:copy'));
 
 // copy images into build
 gulp.task('image:copy', function() {
-  return gulp.src('src/images/**/*')
+  return gulp.src('src/images/**/*', { encoding: false })
     .pipe(gulp.dest(`${opt.buildDir}/images`))
 });
 
-// optimize images 
-gulp.task('image:optimize', function(done) {
-  return gulp.src(`${opt.buildDir}/images/**/*`)
-    .pipe(cache(imagemin([
-      pngquant({quality: [0.3, 0.5]}),
-      imagemin.gifsicle({interlaced: true}),
-      imagemin.mozjpeg({progressive: true, quality: 55}),
-      imagemin.svgo({
-        plugins: [
-          { removeViewBox: true },
-        ]
-      }),
-    ])
-      .on('error', e => done()) // gracefully fail
-      .on('end', () => done())
-    ))
+// PNG and JPEG are encoded again for the web, every other file stays as it is
+const jpeg = image => image.jpeg({ mozjpeg: true, quality: 55 });
+const encoders = {
+  '.png': image => image.png({ palette: true, quality: 50, effort: 10 }),
+  '.jpg': jpeg,
+  '.jpeg': jpeg,
+};
+
+// keeps the original of a picture that does not get smaller or that sharp cannot read
+function optimize() {
+  return new Transform({
+    objectMode: true,
+    async transform(file, encoding, done) {
+      const encode = encoders[file.extname.toLowerCase()];
+      if (encode && file.isBuffer()) {
+        try {
+          const contents = await encode(sharp(file.contents).autoOrient()).toBuffer();
+          if (contents.length < file.contents.length) file.contents = contents;
+        } catch (e) {
+          console.warn(`${file.relative} is not optimized: ${e.message}`);
+        }
+      }
+      done(null, file);
+    }
+  });
+}
+
+// optimize images
+gulp.task('image:optimize', function() {
+  return gulp.src(`${opt.buildDir}/images/**/*`, { encoding: false })
+    .pipe(cache(optimize()))
     .pipe(gulp.dest(`${opt.buildDir}/images`));
 });
 
@@ -133,7 +148,8 @@ gulp.task('copy', function() {
     '!src/scripts/*',
     '!src/scripts/oda/*'
   ], {
-    base: 'src'
+    base: 'src',
+    encoding: false
   })
     .pipe(gulp.dest(opt.buildDir))
     .pipe(sync.stream({
@@ -168,7 +184,8 @@ gulp.task('server', function() {
     port: 3000,
     ui: false,
     routes: { '/': 'index.html' },
-    middleware: [ proxy.createProxyMiddleware('/api', {
+    middleware: [ proxy.createProxyMiddleware({
+      pathFilter: '/api',
       target: API_PROXY,
       pathRewrite: { '^/api': '' },
     }) ],
