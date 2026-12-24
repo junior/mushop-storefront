@@ -243,9 +243,9 @@ export class MuHide extends MuMx.compose(null, [MxCtxAttrRefresh, LOGICAL_ATTR.H
 
 
 /**
- * MuHtml micro
+ * MuHtml micro: shows a value as text, whatever characters it holds
  * @example
- * <div mu-html="ctx.html"></div>
+ * <div mu-html="ctx.name"></div>
  */
 export class MuHtml extends MuMx.compose(null,
   MuCtxInheritOnly,
@@ -255,7 +255,7 @@ export class MuHtml extends MuMx.compose(null,
   refresh() {
     const val = this._ctxAttrValue();
     return Promise.resolve(typeof val === 'function' ? val() : val)
-      .then(html => this.view.apply(this.node, html || '', this.context));
+      .then(text => { this.node.textContent = text || ''; });
   }
 }
 

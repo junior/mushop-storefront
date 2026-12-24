@@ -2,7 +2,7 @@
 /**
  * Main Mu entrypoint
  */
-export { Mu, MuMx } from './mu';
+export { Mu, MuMx, escapeHtml } from './mu';
 export * from './bindings';
 export * from './util';
 

@@ -59,7 +59,7 @@ export class CartController {
 
   remove(item) {
     const id = typeof item === 'string' ? item : item.id;
-    return this.mu.http.delete(`/cart/${id}`)
+    return this.mu.http.delete(`/cart/${encodeURIComponent(id)}`)
       .then(this.load);
   }
 

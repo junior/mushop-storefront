@@ -1,5 +1,5 @@
 
-import { Mu, MuMx, attrToSelector, MuCtxSetterMixin } from '../mu';
+import { Mu, MuMx, attrToSelector, escapeHtml, MuCtxSetterMixin } from '../mu';
 import { getGlobal } from '../util/window';
 import { UI_GLOBAL } from '../util/constants';
 import { MUSHOP } from './constants';
@@ -11,8 +11,11 @@ export class MuUi {
     ['alert', 'dialog', 'confirm'].forEach(m => this[m] = msg => this.kit.modal[m](msg));
   }
 
+  // UIkit writes a message into the page as HTML, so its text is escaped here
   notification(msg, options) {
-    return this.kit.notification(msg, options);
+    const { icon, ...rest } = typeof options === 'string' ? { status: options } : { ...options };
+    const sign = icon ? `<span uk-icon="icon: ${icon}"></span> ` : '';
+    return this.kit.notification(sign + escapeHtml(msg), rest);
   }
 
   alert(msg) {

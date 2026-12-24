@@ -47,7 +47,7 @@ export class OrderController {
   }
 
   get(id) {
-    return this.mu.http.get(`/orders/${id}`)
+    return this.mu.http.get(`/orders/${encodeURIComponent(id)}`)
       .then(res => this._res(res));
   }
 

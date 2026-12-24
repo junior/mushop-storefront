@@ -140,6 +140,9 @@ export const MuMx = {
 
 };
 
+const HTML_CHARS = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export const escapeHtml = value => String(value).replace(/[&<>"']/g, c => HTML_CHARS[c]);
+
 export class MuLogger {
   constructor() {
     this.init();
@@ -391,7 +394,7 @@ export class MuView extends MuEmitter {
     return Array.apply(null, raw.match(regGlobal) || [])
       .reduce((out, ph) => {
         const prop = ph.replace(pattern, '$1');
-        return out.replace(ph, renderCtx.get(prop) || '');
+        return out.replace(ph, () => escapeHtml(renderCtx.get(prop) || ''));
       }, raw);
   }
 
