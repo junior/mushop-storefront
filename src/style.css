@@ -15,7 +15,7 @@
   --bad: light-dark(#9a291d, #f8b2a8);
   --on-bad: light-dark(#fce7e3, #46221d);
   --round: 1.25rem;
-  /* What gets the focus stays clear of the news at the bottom. */
+  /* What gets the focus stays clear of the news and the button at the bottom. */
   scroll-padding-bottom: 7rem;
 }
 
@@ -556,7 +556,265 @@ footer {
   }
 }
 
-/* 4. Pages */
+/* 4. The chat with the helper. helper.tsx has the same sizes of the window. */
+
+/* Only a screen reader finds it. */
+.unseen {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+#helper {
+  bottom: 1rem;
+  position: fixed;
+  right: 1rem;
+  z-index: 1;
+
+  & > button {
+    align-items: center;
+    border-radius: 1.5rem 1.5rem 0.3rem; /* like the bubble of somebody who speaks */
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.35rem 1.1rem 0.35rem 0.6rem;
+
+    dialog[open] + & {
+      visibility: hidden;
+    }
+  }
+}
+
+/* The news stands beside the button, also with the wide letters of some systems. */
+.news:has(~ #helper) {
+  right: 14rem;
+}
+
+dialog {
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.25);
+  color: inherit;
+  flex-direction: column;
+  height: min(38rem, 100dvh - 6.5rem);
+  inset: auto 1rem 1rem auto;
+  max-height: none;
+  max-width: none;
+  overflow: hidden;
+  padding: 0;
+  position: fixed;
+  width: 24rem;
+
+  &[open] {
+    display: flex;
+  }
+
+  & .top,
+  & form {
+    align-items: center;
+    background: var(--card);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+  }
+
+  & .top {
+    border-bottom: 1px solid var(--line);
+
+    & h2 {
+      flex: 1;
+      font-size: 1.15rem;
+      margin: 0;
+    }
+
+    & button {
+      padding-inline: 0.75rem;
+    }
+  }
+
+  & form {
+    align-items: end;
+    border-top: 1px solid var(--line);
+
+    & .field {
+      flex: 1;
+      margin: 0;
+    }
+
+    & p {
+      flex-basis: 100%;
+      font-size: 0.85rem;
+      margin: 0;
+    }
+  }
+
+  & .problem {
+    margin: 0.5rem 1rem;
+  }
+
+  /* the news, while the panel stands over the page */
+  & .news {
+    margin: 0 1rem 0.5rem;
+    position: static;
+  }
+}
+
+.news:has(~ #helper > dialog:modal) {
+  display: none;
+}
+
+.talk {
+  flex: 1;
+  margin: 0;
+  outline-offset: -3px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  position: relative; /* or what is unseen in it would stick out of the panel */
+}
+
+.turn {
+  margin-top: 1rem; /* so that nothing of the text before shows above a new question */
+
+  &:last-child {
+    min-height: calc(100% + var(--above, 0px)); /* so that a new question can stand at the top, or its end */
+  }
+
+  & h3 {
+    background: var(--main);
+    border: 1px solid transparent; /* for contrast themes, which show it */
+    border-radius: var(--round) var(--round) 0.3rem;
+    color: var(--on-main);
+    font: inherit;
+    margin: 0 0 0.75rem auto;
+    max-width: 85%;
+    padding: 0.5rem 1rem;
+    width: fit-content;
+  }
+}
+
+/* A line of an answer, with what belongs to it below. Only a number stands beside it. */
+.piece {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+
+  & p {
+    margin: 0;
+    min-width: 1.4rem;
+    overflow-wrap: anywhere;
+  }
+
+  & .card {
+    align-items: center;
+    display: flex;
+    flex: 1 1 15rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.6rem;
+
+    & img {
+      width: 3.5rem;
+    }
+
+    & div {
+      flex: 1 1 5rem; /* With less room for the name, the button goes below it. */
+      overflow-wrap: anywhere;
+    }
+
+    & b,
+    & .soft {
+      display: inline-block; /* so that they do not break */
+    }
+
+    & button {
+      margin-left: auto;
+      padding-inline: 0.75rem;
+    }
+  }
+}
+
+/* The page and the open panel stand side by side, so nothing is under it. */
+@media screen and (width >= 80rem) and (height >= 40rem) {
+  main:has(~ #helper > dialog[open]),
+  footer:has(~ #helper > dialog[open]) .wide {
+    padding-right: clamp(1rem, 26rem - (100% - 74rem) / 2, 26rem);
+  }
+
+  .news:has(~ #helper > dialog[open]) {
+    right: 26rem;
+  }
+
+  /* The banner moves the header down. */
+  :root:has(.preview) dialog {
+    height: min(38rem, 100dvh - 9.25rem);
+  }
+}
+
+@media (width < 40rem) or (height < 30rem) {
+  dialog {
+    border: 0;
+    border-radius: 0;
+    height: 100dvh;
+    inset: 0;
+    width: 100%;
+  }
+
+  :root:has(dialog:modal) {
+    overflow: hidden;
+  }
+}
+
+/* In a low window everything in the panel scrolls together. */
+@media (height < 30rem) {
+  dialog {
+    overflow-y: auto;
+    scroll-padding-bottom: 6rem; /* The news covers nothing that gets the focus, and what stands below the field shows. */
+
+    &[open] {
+      display: block;
+    }
+
+    & .news {
+      bottom: 0.5rem;
+      position: sticky;
+      z-index: 1;
+    }
+  }
+
+  .talk {
+    overflow: visible;
+  }
+}
+
+@media (width < 40rem) {
+  #helper > button {
+    padding: 0.65rem;
+
+    & span {
+      clip-path: inset(50%);
+      position: absolute;
+    }
+  }
+
+  .news:has(~ #helper) {
+    right: 5.5rem;
+  }
+}
+
+@media print {
+  #helper {
+    display: none;
+  }
+}
+
+/* 5. Pages */
 
 .hello {
   align-items: center;
@@ -626,7 +884,7 @@ footer {
 }
 
 /* The pictures of products can have any shape. Their places are square. */
-:is(.products, .departments, .catalog, .details, .lines) img {
+:is(.products, .departments, .catalog, .details, .lines, .piece) img {
   aspect-ratio: 1;
   background: var(--well);
   border-radius: 0.75rem;

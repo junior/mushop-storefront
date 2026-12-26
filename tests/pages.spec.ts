@@ -1,7 +1,18 @@
 // Every address of the shop: what it says, the frame around it, and that everybody can use it.
-import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
-import { away, clickAgain, clickAndStay, customer, expect, holdBack, putIntoCart, spoken, test } from './shop.ts';
+import {
+  away,
+  clickAgain,
+  clickAndStay,
+  customer,
+  expect,
+  expectNoBarrier,
+  holdBack,
+  putIntoCart,
+  settings,
+  spoken,
+  test,
+} from './shop.ts';
 
 interface Address {
   at: string; // ORDER stands for the number of an order, here and in the heading
@@ -465,9 +476,10 @@ test('the drawing of the parts has words for somebody who does not see it', asyn
 });
 
 test('a click on a question shows its answer', async ({ page }) => {
+  await settings(page, { chat: 'rules' });
   await page.goto('/faq.html');
   const questions = page.getByRole('main').locator('details');
-  await expect(questions).toHaveCount(7);
+  await expect(questions).toHaveCount(8); // one of them is about the helper
   for (const question of await questions.all()) {
     await expect(question.locator('p')).toBeHidden();
     await question.locator('summary').click();
@@ -569,18 +581,9 @@ test('a finished version is no preview', async ({ page }) => {
   await expect(preview(page)).toHaveCount(0);
 });
 
-const settings = (page: Page, answer: object) =>
-  page.route('**/api/config', (route) => route.fulfill({ json: answer }));
-const helped = { helper: '/api/', guest: { username: 'coolcat', password: 'coolcat' } };
-const askTheHelper = link('Ask the helper');
+const helped = { chat: 'rules', guest: { username: 'coolcat', password: 'coolcat' } };
+const askTheHelper = button('Ask the helper');
 const useTheSample = button('Use the sample customer');
-
-test('the front page leads to the helper if the shop has one', async ({ page }) => {
-  await settings(page, helped);
-  await page.goto('/');
-  await expect(heading('Not sure what it needs?')(page)).toBeVisible();
-  await expect(askTheHelper(page)).toHaveAttribute('href', '/api/');
-});
 
 test('one click signs the sample customer in if the shop has one', async ({ page }) => {
   await settings(page, helped);
@@ -615,7 +618,6 @@ test('nothing speaks of a helper or a sample customer if the shop has none', asy
   await settings(page, {});
   await page.goto('/');
   await expect(link('See all 30 products')(page)).toBeVisible();
-  await expect(heading('Not sure what it needs?')(page)).toHaveCount(0);
   await expect(askTheHelper(page)).toHaveCount(0);
   await page.goto('/auth.html');
   await expect(button('Create the account')(page)).toBeVisible();
@@ -675,17 +677,6 @@ async function expectToFit(page: Page) {
   }));
   expect(outside).toEqual([]);
   expect(wide).toBeLessThanOrEqual(320);
-}
-
-/** WCAG 2.2, level AA, as far as a program can check it. */
-async function expectNoBarrier(page: Page) {
-  const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' }); // no colors in between
-    const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze();
-    const found = violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.html} ${n.failureSummary}`));
-    expect.soft(found, colorScheme).toEqual([]);
-  }
 }
 
 /** What a browser may fill into the fields of a form. */

@@ -1,9 +1,11 @@
 // What all tests share.
+import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 /** Every call that the pages may make. The API describes them in its file api/storefront.openapi.json. */
 const calls = [
   'GET /config',
+  'POST /helper',
   'GET /catalogue?size=1000',
   'GET /catalogue/ID',
   'GET /catalogue/images/ID',
@@ -39,7 +41,8 @@ export const test = base.extend<{ watch: undefined }>({
         const call = `${r.method()} ${pathname.replace('/api', '')}${search}`;
         if (pathname.startsWith('/api/') && !r.isNavigationRequest() && !calls.some((c) => c.test(call)))
           wrong.push(`unknown call: ${call}`);
-        if (r.postData() && r.headers()['content-type'] !== 'application/json') wrong.push(`not sent as JSON: ${call}`);
+        if (r.postData() && !r.isNavigationRequest() && r.headers()['content-type'] !== 'application/json')
+          wrong.push(`not sent as JSON: ${call}`);
       });
       context.on('weberror', (e) => wrong.push(`error in the page: ${e.error().message}`));
       context.on('console', (m) => {
@@ -79,6 +82,10 @@ async function send(page: Page, method: string, path: string, data: object) {
   const answer = await page.request.fetch(`/api${path}`, { method, data });
   expect(answer.ok(), `${method} ${path}: ${answer.status()}`).toBe(true);
 }
+
+/** What the API says about itself. */
+export const settings = (page: Page, answer: object) =>
+  page.route('**/api/config', (route) => route.fulfill({ json: answer }));
 
 /** Lets a call of the page fail as if a part of the shop were away. */
 export const away = (
@@ -136,15 +143,19 @@ export async function expectToGoOnAt(heading: Locator) {
   expect(await heading.evaluate(() => getSelection()?.rangeCount)).toBe(0);
 }
 
-/** The first of two quick clicks. The moment in which nothing takes the second one lasts a minute then. */
-export async function clickAndStay(page: Page, control: Locator) {
-  await control.click({ trial: true }); // goes there and waits until it takes a click
-  await page.evaluate(() => {
+/** From now on a moment in which nothing takes a click lasts a minute. */
+export const stretchMoments = (page: Page) =>
+  page.evaluate(() => {
     const { animate } = Element.prototype;
     Element.prototype.animate = function (frames) {
       return animate.call(this, frames, 60_000);
     };
   });
+
+/** The first of two quick clicks. The moment in which nothing takes the second one is a long one. */
+export async function clickAndStay(page: Page, control: Locator) {
+  await control.click({ trial: true }); // goes there and waits until it takes a click
+  await stretchMoments(page);
   await control.click();
 }
 
@@ -178,4 +189,15 @@ export const spoken = (page: Page, words: string | RegExp) =>
 /** The page shows all of these, wherever they stand. */
 export async function expectText(page: Page, ...texts: (string | RegExp)[]) {
   for (const text of texts) await expect(main(page)).toContainText(text);
+}
+
+/** WCAG 2.2, level AA, as far as a program can check it. */
+export async function expectNoBarrier(page: Page) {
+  const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' }); // no colors in between
+    const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze();
+    const found = violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.html} ${n.failureSummary}`));
+    expect.soft(found, colorScheme).toEqual([]);
+  }
 }

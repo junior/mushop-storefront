@@ -1,16 +1,23 @@
-// What is around every page: the banner of a preview, the header, the news and the footer.
-import { type ReactNode, useEffect, useRef } from 'react';
+// What is around every page: the banner of a preview, the header, the news, the footer and the helper.
+import type { ReactNode } from 'react';
 import { getVersion } from './api.ts';
-import { count, Links, parameter, toSignIn } from './parts.tsx';
+import { Helper, useWho } from './helper.tsx';
+import { count, Links, News, parameter, toSignIn } from './parts.tsx';
 import { useLoad, useShop } from './shop.tsx';
 
 export function Frame({ children }: { children: ReactNode }) {
   const { data: version = '' } = useLoad(() => getVersion().catch(() => ''));
+  const helper = useWho();
   return (
     <>
       <a className="skip" href="#content">
         Skip to the content
       </a>
+      {helper && (
+        <a className="skip" href="#ask">
+          Skip to the helper
+        </a>
+      )}
       {/beta/i.test(version) && (
         <aside className="preview" aria-label="Preview">
           This is MuShop {version}, a preview. New in it: reviews. <a href="/reviews.html">Write one</a>
@@ -20,6 +27,7 @@ export function Frame({ children }: { children: ReactNode }) {
       {children}
       <News />
       <Footer version={version} />
+      {helper && <Helper by={helper} />}
     </>
   );
 }
@@ -78,31 +86,6 @@ function Header() {
         </div>
       </div>
     </header>
-  );
-}
-
-function News() {
-  const { news, say } = useShop();
-  const place = useRef<HTMLDivElement>(null);
-  // Good news goes away by itself, but not while somebody is on it with the pointer or the keyboard.
-  useEffect(() => {
-    if (news?.cart === undefined) return;
-    const timer = setInterval(() => place.current?.matches(':hover, :focus-within') || say(undefined), 6000);
-    return () => clearInterval(timer);
-  }, [news, say]);
-  return (
-    <div className="news" role="status" ref={place}>
-      {news && (
-        <p key={news.text}>
-          {news.text}{' '}
-          {news.cart && (
-            <a href="/cart.html" aria-live="off">
-              Go to the cart
-            </a>
-          )}
-        </p>
-      )}
-    </div>
   );
 }
 

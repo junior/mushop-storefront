@@ -1,5 +1,6 @@
 // The pages that are only text.
 import type { ReactNode } from 'react';
+import { useWho } from '../helper.tsx';
 import { Nothing, Page } from '../parts.tsx';
 
 const pagesOnGitHub = 'https://github.com/junior/mushop-storefront';
@@ -47,7 +48,10 @@ export function About() {
           only a person can order.
         </dd>
         <dt>Helper</dt>
-        <dd>A small assistant of the shop itself. It can be replaced by an agent of yours.</dd>
+        <dd>
+          The shop's own, at the bottom right of every page. A few rules answer there, or an AI agent that the shop is
+          connected to. A shop can also do without it.
+        </dd>
       </dl>
     </Page>
   );
@@ -103,15 +107,29 @@ export function Delivery() {
   );
 }
 
-const questions: Record<string, ReactNode> = {
+/** `helper`: who answers in the chat, if there is one. */
+const questions = (helper?: string): Record<string, ReactNode> => ({
   'Is this a real shop?':
     'No. It is a demo that shows how a shop can be built from small parts. The products, the prices and the address are made up.',
   'What do I pay with?':
     'With one of two test cards. One is accepted and the other one is refused, so you can see both. There is no place to type a real card.',
   'What happens to my account?':
     'That depends on the services behind the API. With its sample data, an account is forgotten three days after its last use, or when the API restarts. Please use a password that you use nowhere else.',
-  'What does the shop keep in my browser?':
-    'Two things. One cookie, so that the API finds your cart and your account again, and a note that somebody is signed in. Without the cookie there is no cart and no account. Nobody follows you around.',
+  'What does the shop keep in my browser?': (
+    <>
+      One cookie, so that the API finds your cart and your account again, and a note that somebody is signed in. Without
+      the cookie there is no cart and no account.{' '}
+      {helper &&
+        'This tab also keeps your talk with the helper, until you sign out, press "Start over" or leave it alone for an hour. '}
+      Nobody follows you around.
+    </>
+  ),
+  ...(helper && {
+    'Who reads what I write to the helper?':
+      helper === 'rules'
+        ? 'Nobody. A few rules answer, and the shop keeps nothing of it.'
+        : 'An AI agent, and whoever runs it. With every question they get all that stands in the chat. So do not write a password, a card number, an address or anything else that is private. An AI agent can also be wrong. What counts is the page of the product and your cart.',
+  }),
   'Can an AI assistant shop here?': (
     <>
       Yes, over the Model Context Protocol or plain HTTP. It can find things and put them together, and then you order
@@ -124,13 +142,14 @@ const questions: Record<string, ReactNode> = {
       Yes, that is what it is for. The source is open under the Apache License 2.0. <a href={pagesOnGitHub}>Get it</a>
     </>
   ),
-};
+});
 
 export function Questions() {
+  const helper = useWho();
   return (
     <Page title="Questions and answers">
       <div className="questions">
-        {Object.entries(questions).map(([question, answer]) => (
+        {Object.entries(questions(helper)).map(([question, answer]) => (
           <details key={question} className="card">
             <summary>{question}</summary>
             <p>{answer}</p>

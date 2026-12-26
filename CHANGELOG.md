@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.1.0
+
+New:
+
+- A chat with the helper of the shop, at the bottom right of every page. What it finds goes into the cart
+  with one click. In a large window it stays open beside the pages. The tab keeps the talk until the
+  customer signs out or presses "Start over", or until nobody has used the chat for an hour.
+
+Changed:
+
+- The chat takes the place of the link to the helper on the front page. The API says in `/api/config`
+  who answers in it: `"chat": "rules"` or `"chat": "agent"`. Without that there is no chat. The address of
+  a page in `helper` means nothing anymore.
+
 ## 3.0.0
 
 The storefront is new from the ground up: code, texts and drawings. It is made with React, TypeScript
