@@ -1,7 +1,10 @@
 .DS_Store
+.devcontainer
 .env
 .git
 .github
-.devcontainer
-build
+dist
 node_modules
+playwright-report
+test-results
+tests

@@ -1,0 +1,35 @@
+# Changelog
+
+## 3.0.0
+
+The storefront is new from the ground up: code, texts and drawings. It is made with React, TypeScript
+and Vite now. Every page that stays keeps its address, and the calls to the API stay the same.
+
+New:
+
+- Made for the keyboard alone, for screen readers and for dark screens, too, with a new layout for phones.
+- The lists can be sorted. Sorting and filters are in the address now, so they survive a reload and "back".
+- Orders show their products, and change to "It is on its way" while you look.
+- A part of the API that is away gets a sentence and "Try again", and the rest of the shop goes on.
+- If the API names a helper or a sample customer, the pages lead to them.
+- `VERSION` changes the version of the pages when the container starts. Scripts read it at `/config.json`.
+  It is no longer in the HTML.
+- Tests in Chromium, Firefox and WebKit, and with the window and the touch of a phone.
+
+Changed:
+
+- Signing in is a page of its own that leads back, not a window.
+- Nobody types a card number anymore. There are two test cards, one that is accepted and one that is
+  refused.
+- A review shows up only for the person who wrote it, because no service keeps reviews yet.
+- `/error.html` has the same words for every error.
+- The files have other names. So replace 2.4.0 in one step (in Kubernetes: strategy `Recreate`), because
+  the two versions cannot answer on one address at the same time.
+- The build writes to `dist`, not to `build`.
+
+Gone, because nothing was behind it: the pages for settings and for a list of customers, favorites, the
+promo code, the contact form, the phone, e-mail and comment fields of the checkout, delivery to a pickup
+point, and links to social networks.
+
+Gone, because the new pages do not need it: page numbers, the switch between grid and list, the panel with
+the cart, the menus in the header, the changing pictures on the front page, and the note about cookies.
