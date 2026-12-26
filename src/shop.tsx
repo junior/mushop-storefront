@@ -1,6 +1,7 @@
 // What all parts of a page share: the cart, the customer, and the news about what just happened.
-import { createContext, type ReactNode, use, useEffect, useEffectEvent, useState } from 'react';
+import { createContext, type ReactNode, use, useEffect, useEffectEvent, useLayoutEffect, useState } from 'react';
 import * as api from './api.ts';
+import { newId } from './talk.ts';
 
 /** Loads something when a part of the page appears. `again` forgets it and starts over. */
 export function useLoad<T>(load: () => Promise<T>) {
@@ -29,32 +30,35 @@ export function useLoad<T>(load: () => Promise<T>) {
 
 export type Loaded<T> = ReturnType<typeof useLoad<T>>;
 
-function useWindow(type: string, act: (event: Event) => void) {
+/** Listens to the window, or to a media query. It does so before the page is drawn, or it could miss something. */
+export function useWindow(type: string, act: (event: Event) => void, from: EventTarget = window) {
   const listen = useEffectEvent(act);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const listener = (event: Event) => listen(event);
-    addEventListener(type, listener);
-    return () => removeEventListener(type, listener);
-  }, [type]);
+    from.addEventListener(type, listener);
+    return () => from.removeEventListener(type, listener);
+  }, [type, from]);
 }
 
 // Asking who is signed in gives an error when nobody is. So the browser remembers whether it is worth asking.
-const mark = 'mushop-signed-in';
+export const mark = 'mushop-signed-in';
 
-export function remember(signedIn: boolean) {
+/** Every sign-in gets another mark, so that nobody finds here what somebody else has left. */
+export function remember(isSignedIn: boolean) {
   try {
-    if (signedIn) localStorage.setItem(mark, 'yes');
-    else localStorage.removeItem(mark);
+    if (!isSignedIn) localStorage.removeItem(mark);
+    else if (!signedIn()) localStorage.setItem(mark, newId());
   } catch {
     // This browser keeps nothing.
   }
 }
 
-function worthAsking() {
+/** The mark of whoever is signed in, or null. */
+export function signedIn() {
   try {
-    return !!localStorage.getItem(mark);
+    return localStorage.getItem(mark);
   } catch {
-    return true;
+    return 'maybe';
   }
 }
 
@@ -68,7 +72,7 @@ interface News {
 export const wait: News = { text: 'One moment ...' };
 
 /** Things move now, and the second of two quick clicks would hit another one. So nothing takes one for a moment. */
-export const calm = () => document.body.animate({ pointerEvents: ['none', 'none'] }, 500);
+export const calm = (place: Element = document.body) => place.animate({ pointerEvents: ['none', 'none'] }, 500);
 
 /** How many changes of the cart there were. */
 let changes = 0;
@@ -79,7 +83,7 @@ export const noCookie =
 function useEverything(always: boolean) {
   const cart = useLoad(api.getCart);
   const customer = useLoad(async () => {
-    if (!always && !worthAsking()) return null;
+    if (!always && !signedIn()) return null;
     const customer = await api.getCustomer();
     if (customer) remember(true);
     return customer;

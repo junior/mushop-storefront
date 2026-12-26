@@ -43,12 +43,12 @@ Firefox for that, because Safari does not keep the cookie of an https shop on ht
 
 ```sh
 docker build -t mushop-storefront .
-docker run --rm -p 8090:8080 mushop-storefront
+docker run --rm -p 8091:8080 mushop-storefront
 ```
 
 The image has the pages and a small web server, and no API. Something in front of both has to send
 `/api` to the API and everything else here. The MuShop API can do that itself: stop it and start it again
-with `MUSHOP_STOREFRONT=http://localhost:8090 go run .`, and the shop is at http://localhost:8080. A
+with `MUSHOP_STOREFRONT=http://localhost:8091 go run .`, and the shop is at http://localhost:8080. A
 gateway can do it too. It should send `/.well-known/ucp` to the API as well, where AI assistants look for
 a shop.
 
@@ -57,6 +57,22 @@ a shop.
 - It runs as any user but root, without any rights, and with a read-only file system if `/tmp` can be
   written.
 
+## Ask the helper
+
+At the bottom right of every page is a chat with the helper of the shop. It finds products, which go into
+the cart with one click, and makes lists of them.
+
+![The helper beside a page of the shop, with two brushes that it has found](docs/helper.png)
+
+The API says whether there is a helper and who answers. By itself, a few rules do. To put an AI agent of
+yours in their place, start the API with its address in `MUSHOP_HELPER`. `MUSHOP_HELPER=none` switches
+the chat off. The API's [helper.md](https://github.com/junior/mushop-api/blob/main/docs/helper.md) says
+what an agent has to do.
+
+Everybody who can open the shop can then ask your agent, and that can cost money. Set a spending limit
+where you get your model. If the shop is not on `localhost`, the API also needs its address in
+`MUSHOP_PUBLIC_URL`, or there is no chat.
+
 ## Show two versions at once
 
 The version stands at the bottom of every page and, for scripts, at `/config.json`. It is the one in
@@ -64,11 +80,13 @@ The version stands at the bottom of every page and, for scripts, at `/config.jso
 rollout, a canary or a service mesh. A version with `beta` in it also shows a banner at the top:
 
 ```sh
-docker run --rm -p 8091:8080 -e VERSION=3.1.0-beta.1 mushop-storefront
+docker run --rm -p 8092:8080 -e VERSION=3.2.0-beta.1 mushop-storefront
 ```
 
 From 3.0.0 on, two versions can answer on one address, because the script and the style sheet have the
-same names in every version. Only a page or a drawing that is new in one of them is missing in the other.
+same names in every version. A page can then get the script of one version and the style sheet of the
+other. So what is new can be missing or look wrong until all copies have the same version. Between 3.0.0
+and 3.1.0 that is the chat.
 
 ## Test it
 
@@ -83,7 +101,8 @@ npx playwright install --with-deps chromium
 npm test -- --project chromium
 ```
 
-`npm test` alone runs all of them, and those for the web server in the image.
+`npm test` alone runs all of them, and those that need no browser: for the web server in the image and for
+the answers of the helper.
 [ci.yml](.github/workflows/ci.yml) shows how to start the image and the API for that.
 
 ## Find your way
@@ -95,6 +114,8 @@ npm test -- --project chromium
 | [src/main.tsx](src/main.tsx) | which part of `src/pages` belongs to which page |
 | [src/api.ts](src/api.ts) | every call to the API |
 | [src/shop.tsx](src/shop.tsx) | what all parts of a page share: cart, customer, news |
+| [src/helper.tsx](src/helper.tsx) | the chat with the helper |
+| [src/talk.ts](src/talk.ts) | how its answers are read, in the form of [AG-UI](https://docs.ag-ui.com) |
 | [src/style.css](src/style.css) | all colors and layouts, for light and dark screens |
 | [server](server) | the web server in the image |
 | [tests](tests) | the tests |
@@ -105,7 +126,8 @@ describes its calls in
 
 To make another shop of it, change the name wherever you find `MuShop` and in the logo in
 [src/frame.tsx](src/frame.tsx), the departments in [src/departments.ts](src/departments.ts), the colors
-at the top of `src/style.css`, the texts in `src/pages`, and the drawings in `public`.
+at the top of `src/style.css`, the texts in `src/pages`, the greeting and the examples in
+`src/helper.tsx`, and the drawings in `public`.
 
 ## License
 

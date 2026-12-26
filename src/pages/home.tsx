@@ -6,7 +6,6 @@ import { useLoad } from '../shop.tsx';
 
 export function Home() {
   const products = useLoad(api.getProducts);
-  const settings = useLoad(api.getSettings);
   return (
     <Main>
       <section className="hello">
@@ -24,17 +23,6 @@ export function Home() {
         <img src="/front.svg" alt="" width="640" height="480" />
       </section>
       {products.data ? <Shelves products={products.data} /> : <Missing parts={[products]} />}
-      {settings.data?.helper && (
-        <section className="strip">
-          <h2>Not sure what it needs?</h2>
-          <p>The helper of the shop finds things and puts them together for you.</p>
-          <p>
-            <a className="button" href={settings.data.helper}>
-              Ask the helper
-            </a>
-          </p>
-        </section>
-      )}
       <Newsletter />
     </Main>
   );

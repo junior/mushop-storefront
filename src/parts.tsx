@@ -73,6 +73,31 @@ export function Links({ name, links }: { name: string; links: Record<string, str
   );
 }
 
+/** What just happened. */
+export function News() {
+  const { news, say } = useShop();
+  // Good news goes away by itself, but not while somebody is on it with the pointer or the keyboard.
+  useEffect(() => {
+    if (news?.cart === undefined) return;
+    const timer = setInterval(() => document.querySelector('.news:is(:hover, :focus-within)') || say(undefined), 6000);
+    return () => clearInterval(timer);
+  }, [news, say]);
+  return (
+    <div className="news" role="status">
+      {news && (
+        <p key={news.text}>
+          {news.text}{' '}
+          {news.cart && (
+            <a href="/cart.html" aria-live="off">
+              Go to the cart
+            </a>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+
 interface MissingProps {
   parts: { data?: unknown; problem?: string; again: () => void }[];
   /** The heading above it. */

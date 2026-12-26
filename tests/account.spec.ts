@@ -382,6 +382,7 @@ test.describe('after signing in, a customer', () => {
     '/api/logout',
     '/error.html', // it would look as if the sign-in had not worked
     '/404.html',
+    '/nothing.html',
   ])
     test(`is not sent to ${JSON.stringify(next)}`, async ({ page }) => {
       await page.goto(`/auth.html?next=${encodeURIComponent(next)}`);

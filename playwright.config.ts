@@ -22,10 +22,10 @@ export default defineConfig({
   },
   projects: [
     // What the image sends. "npm start" is another server, so these tests are not for it.
-    { name: 'server', testMatch: 'server.spec.ts' },
+    { name: 'server', testMatch: /(server|talk)\.spec\.ts/ },
     ...Object.entries(browsers).map(([name, device]) => ({
       name,
-      testIgnore: 'server.spec.ts',
+      testIgnore: /(server|talk)\.spec\.ts/,
       use: devices[device],
     })),
   ],

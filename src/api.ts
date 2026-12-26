@@ -1,4 +1,5 @@
 // Every call to the API. Only this file knows how its answers look, and which calls have to wait for others.
+import { type Message, newId, type Step } from './talk.ts';
 
 export interface Product {
   id: string;
@@ -62,8 +63,8 @@ export interface Order {
 interface Settings {
   /** Where the pictures of the products are, if not in the API. */
   staticAssetPrefix?: string;
-  /** The page with the helper. */
-  helper?: string;
+  /** Who answers in the chat: an AI agent, or a few rules. Without this there is no chat. */
+  chat?: 'agent' | 'rules';
   /** A ready-made customer to try the shop with. */
   guest?: { username: string; password: string };
 }
@@ -88,6 +89,9 @@ export function explain(error: unknown) {
 /** From this shop. With the whole address, because browsers refuse a short one on a page like http://name@shop/. */
 const get = (path: string, request?: RequestInit) => fetch(location.origin + path, request);
 
+/** Firefox and Safari also end the calls of a page that somebody leaves. So the words about it come a little later. */
+const gone = () => new Promise((resolve) => setTimeout(resolve, 1000));
+
 async function call<T>(method: string, path: string, body?: object, headers: Record<string, string> = {}) {
   try {
     const answer = await get(`/api${path}`, {
@@ -107,8 +111,7 @@ async function call<T>(method: string, path: string, body?: object, headers: Rec
     return data as T | undefined;
   } catch (e) {
     if (e instanceof Problem) throw e;
-    // Firefox and Safari also end the calls of a page that somebody leaves. So the words about it come a little later.
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await gone();
     throw new Problem();
   }
 }
@@ -175,17 +178,66 @@ export async function changed() {
 
 export const cents = (dollars: number) => Math.round(dollars * 100);
 
-let settings: Promise<Settings> | undefined;
+let settings: Promise<Settings | undefined> | undefined;
+/** Nothing means that the API does not answer. */
 export const getSettings = () => {
   settings ??= call<Settings>('GET', '/config').then(
     (data) => data ?? {},
     () => {
       settings = undefined; // so that the next one asks again
-      return {};
+      return undefined;
     },
   );
   return settings;
 };
+
+/** Asks the helper, who gets the whole talk with every question, and gives the steps of its answer as they come. */
+export async function* askHelper(threadId: string, messages: Message[], signal: AbortSignal): AsyncGenerator<Step> {
+  // Many agents refuse a question without the empty fields, or with half an emoji, with which an earlier answer can end.
+  const empty = { tools: [], context: [], state: {}, forwardedProps: {} };
+  const question = { protocolVersion: '1.0', threadId, runId: newId(), messages, ...empty };
+  try {
+    const answer = await get('/api/helper', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      body: JSON.stringify(question, (_, value) => value?.toWellFormed?.() ?? value),
+      signal,
+    });
+    if (answer.status === 404) throw new Problem('This shop has no helper at the moment.', 404);
+    if (!answer.ok || !answer.body) throw new Problem(json(await answer.text())?.message, answer.status);
+    for await (const step of events(answer.body)) {
+      if (step.type === 'RUN_ERROR') throw new Problem(step.message);
+      if (step.type !== 'RUN_FINISHED') yield step;
+      else if ((step.outcome?.type ?? 'success') === 'success') return;
+      else throw new Problem('The helper stopped before it was done. Ask for one thing at a time.');
+    }
+  } catch (e) {
+    if (e instanceof Problem || signal.aborted) throw e;
+    await gone();
+  }
+  throw new Problem('The answer did not get through. Try again.');
+}
+
+/** Reads a stream of server-sent events. An empty line ends an event. */
+async function* events(body: ReadableStream<BufferSource>): AsyncGenerator<Step> {
+  const reader = body.pipeThrough(new TextDecoderStream()).getReader();
+  try {
+    let rest = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return;
+      const blocks = (rest + value).split(/\r?\n\r?\n/);
+      rest = blocks.pop() ?? '';
+      for (const block of blocks) {
+        const lines = block.split(/\r?\n/).filter((line) => line.startsWith('data:'));
+        const data = lines.map((line) => line.slice(5)).join('\n');
+        if (data) yield JSON.parse(data, (_, value) => value ?? undefined); // Some agents send null for what they do not have.
+      }
+    }
+  } finally {
+    reader.cancel().catch(() => {}); // It may be broken already.
+  }
+}
 
 export const getVersion = async (): Promise<string> => (await (await get('/config.json')).json()).version;
 
@@ -203,7 +255,7 @@ interface ProductAnswer {
   category: string[] | null;
 }
 
-function toProduct(answer: ProductAnswer, { staticAssetPrefix }: Settings): Product {
+function toProduct(answer: ProductAnswer, { staticAssetPrefix }: Settings = {}): Product {
   const pictures = (staticAssetPrefix || '/api/catalogue/images').replace(/\/$/, '');
   const known = (text?: string) => (text === '0' ? undefined : text);
   const categories = (answer.category ?? []).map((name) => name.trim()).filter(Boolean);
@@ -224,9 +276,19 @@ function toProduct(answer: ProductAnswer, { staticAssetPrefix }: Settings): Prod
   };
 }
 
-export async function getProducts() {
+async function readProducts() {
   const [settings, answers] = await Promise.all([getSettings(), list<ProductAnswer>('/catalogue?size=1000')]);
   return answers.map((answer) => toProduct(answer, settings));
+}
+
+let products: Promise<Product[]> | undefined;
+/** The page and the helper ask in the same moment, and share the answer. */
+export function getProducts() {
+  products ??= readProducts();
+  setTimeout(() => {
+    products = undefined;
+  });
+  return products;
 }
 
 export async function getProduct(id: string) {
