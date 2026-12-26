@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit, phone]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+
+      # The way it runs in a cluster: as any user, without rights, and nothing to write to but /tmp.
+      - name: Start the pages
+        run: |
+          docker build -t mushop-storefront .
+          docker run -d --name pages -p 8090:8080 -p 8888:8888 -e VERSION=1.2.3 --user 12345 --cap-drop ALL --read-only --tmpfs /tmp mushop-storefront
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: junior/mushop-api
+          ref: 9658ccd78b2e646da516db5bbdb1b8c6cec4ac28
+          path: api
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27"
+          cache: false
+      - name: Start the API in front of them
+        run: |
+          go build -C api -o shop
+          MUSHOP_STOREFRONT=http://localhost:8090 api/shop > api.log 2>&1 &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://localhost:8080/ > /dev/null
+
+      - run: npx playwright install --with-deps ${{ matrix.browser == 'phone' && 'webkit' || matrix.browser }}
+      - run: npm test -- --project server --project ${{ matrix.browser }}
+      - name: Look at what the tests cannot see
+        run: |
+          curl -fsS http://localhost:8090/config.json | grep -F '"1.2.3"'
+          curl -fsS http://localhost:8888/ | grep 'Active connections'
+          docker logs pages > pages.log
+          grep -q '"GET /category.html HTTP' pages.log
+          ! grep '"GET [^ ]*?' pages.log

@@ -1,0 +1,1130 @@
+/* The first color is for light screens, the second one for dark screens. The pages of the API have the same colors. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#fbf4ea, #16191e);
+  --card: light-dark(#ffffff, #20252d);
+  --well: light-dark(#f7f1e8, #181c22);
+  --line: light-dark(#e6d9c6, #3a424e);
+  --ink: light-dark(#23272f, #f2ede5);
+  --soft: light-dark(#5b616d, #b3bac5);
+  --main: light-dark(#1f5f7a, #8ecbe1);
+  --on-main: light-dark(#ffffff, #10222b);
+  --orange: light-dark(#a8480a, #f5a662);
+  --good: light-dark(#255f39, #a3dcb2);
+  --on-good: light-dark(#e1f2e6, #1d3727);
+  --bad: light-dark(#9a291d, #f8b2a8);
+  --on-bad: light-dark(#fce7e3, #46221d);
+  --round: 1.25rem;
+  /* What gets the focus stays clear of the news at the bottom. */
+  scroll-padding-bottom: 7rem;
+}
+
+/* 1. Everything */
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font:
+    1rem / 1.55 system-ui,
+    sans-serif;
+  overflow-wrap: break-word;
+}
+
+#shop {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+
+  @media (scripting: none) {
+    display: none; /* The page says why. */
+  }
+}
+
+main {
+  flex: 1;
+  outline: none;
+  padding-block: 2rem 4rem;
+}
+
+main,
+.wide {
+  margin-inline: auto;
+  max-width: 74rem;
+  padding-inline: 1rem;
+  width: 100%;
+}
+
+h1,
+h2,
+h3,
+.logo {
+  font-family: ui-rounded, system-ui, sans-serif;
+  line-height: 1.2;
+  outline: none;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(1.8rem, 1.4rem + 2vw, 2.6rem);
+  margin-bottom: 1.5rem;
+}
+
+h2 {
+  font-size: 1.4rem;
+  margin-bottom: 0.75rem;
+}
+
+h3 {
+  font-size: 1.1rem;
+}
+
+p,
+address,
+blockquote {
+  font-style: normal;
+  margin-bottom: 0.75rem;
+}
+
+/* A review keeps its lines. */
+blockquote {
+  white-space: pre-line;
+}
+
+/* A word in these can be longer than their place. */
+h2,
+h3,
+li a,
+.check,
+.lines-text span:first-child,
+.mine a:first-child,
+.news p {
+  overflow-wrap: anywhere;
+}
+
+ul,
+ol {
+  /* With "none" a screen reader would no longer say that this is a list. */
+  list-style-type: "";
+  padding: 0;
+}
+
+img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
+a {
+  color: var(--main);
+  text-underline-offset: 0.2em;
+}
+
+section,
+.nothing {
+  margin-bottom: 2.5rem;
+}
+
+/* Safari forgets about the second one after an arrow key. */
+:focus-visible,
+[type="radio"]:focus {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  break-inside: avoid; /* on paper */
+  padding: 1.25rem;
+}
+
+main > :last-child,
+.card > :last-child,
+.strip > :last-child {
+  margin-bottom: 0;
+}
+
+.soft {
+  color: var(--soft);
+}
+
+.price {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+.lead {
+  font-size: 1.15rem;
+  margin-bottom: 1.25rem;
+  max-width: 42rem;
+}
+
+.good,
+.bad,
+.news p {
+  border: 1px solid transparent; /* for contrast themes, which show it */
+}
+
+.good,
+.bad {
+  border-radius: 99rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.15rem 0.75rem;
+  width: fit-content;
+}
+
+.good {
+  background: var(--on-good);
+  color: var(--good);
+}
+
+.bad {
+  background: var(--on-bad);
+  color: var(--bad);
+}
+
+/* 2. Buttons and forms */
+
+button,
+input,
+select,
+textarea {
+  background: var(--card);
+  border: 1px solid var(--soft);
+  border-radius: 0.75rem;
+  color: inherit;
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+}
+
+/* Safari makes its own choice lists small. This one has the same size as the other fields, and an arrow. */
+select {
+  appearance: none;
+  background-image: conic-gradient(from -45deg at bottom, currentcolor 90deg, transparent 91deg);
+  background-position: right 1rem center;
+  background-repeat: no-repeat;
+  background-size: 0.7rem 0.35rem;
+  padding-right: 2.2rem;
+
+  /* The contrast themes of Windows show no drawn arrow. */
+  @media (forced-colors: active) {
+    appearance: auto;
+  }
+}
+
+button,
+.button {
+  border-radius: 99rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button.main,
+.button {
+  background: var(--main);
+  border: 1px solid var(--main);
+  color: var(--on-main);
+}
+
+.button {
+  display: inline-block;
+  padding: 0.55rem 0.9rem;
+  text-decoration: none;
+}
+
+button:hover,
+.button:hover {
+  filter: brightness(1.12);
+}
+
+button:disabled,
+button[aria-disabled="true"] {
+  background: var(--well);
+  border-color: var(--line);
+  color: var(--soft);
+  cursor: default;
+  filter: none;
+}
+
+[type="checkbox"],
+[type="radio"] {
+  accent-color: var(--main);
+  flex: none;
+  height: 1.25rem;
+  min-height: 0;
+  width: 1.25rem;
+}
+
+fieldset {
+  border: 0;
+  margin-bottom: 1rem;
+  padding: 0;
+}
+
+legend,
+.field {
+  font-weight: 600;
+  padding: 0;
+}
+
+.field {
+  display: block;
+  margin-bottom: 1rem;
+
+  & > * {
+    display: block;
+    font-weight: 400;
+    margin-top: 0.3rem;
+  }
+}
+
+.check {
+  align-items: center;
+  display: flex;
+  gap: 0.6rem;
+  min-height: 2rem;
+
+  & span {
+    color: var(--soft);
+    flex: none;
+    font-size: 0.9rem;
+    margin-left: auto;
+  }
+}
+
+.pair {
+  display: grid;
+  gap: 0 1rem;
+  grid-template-columns: 1fr 1fr;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+
+  .check ~ & {
+    margin-top: 0.75rem;
+  }
+}
+
+.problem {
+  background: var(--on-bad);
+  border-radius: 0.75rem;
+  color: var(--bad);
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.waiting {
+  animation: 0.2s 0.4s both appear;
+  color: var(--soft);
+}
+
+/* What stands below comes together with the content, so nothing jumps. */
+main > .waiting ~ *,
+main:has(.waiting) ~ footer {
+  visibility: hidden;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 3. The frame */
+
+.skip {
+  background: var(--card);
+  left: 1rem;
+  padding: 0.75rem 1rem;
+  position: absolute;
+  top: 1rem;
+  z-index: 3;
+
+  &:not(:focus) {
+    translate: 0 -10rem;
+  }
+}
+
+.preview {
+  background: var(--on-good);
+  color: var(--good);
+  padding: 0.6rem 1rem;
+  text-align: center;
+
+  & a {
+    color: inherit;
+  }
+}
+
+header {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+
+  & .wide {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding-block: 0.75rem;
+    /* On small screens the parts stand in another order, and the keyboard follows it where a browser can do that. */
+    reading-flow: flex-visual;
+  }
+
+  & a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover,
+    &[aria-current] {
+      color: var(--main);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  & search {
+    flex: 1 1 14rem;
+    max-width: 24rem;
+
+    & form {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    & input {
+      border-radius: 99rem;
+      min-width: 0;
+    }
+  }
+}
+
+/* In a large window the header is one row high, and stays on the screen. */
+@media screen and (width >= 60rem) and (height >= 40rem) {
+  :root {
+    scroll-padding-top: 6rem;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+}
+
+.logo {
+  align-items: center;
+  display: flex;
+  font-size: min(1.5rem, 5.5vw);
+  gap: 0.5rem;
+
+  & b {
+    color: var(--orange);
+  }
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+
+  & a {
+    display: inline-block;
+    padding-block: 0.4rem;
+
+    &[aria-current] {
+      font-weight: 600;
+      text-decoration-thickness: 2px;
+    }
+  }
+}
+
+/* The free room of the header is in front of it, so nothing else moves when the name and the number come. */
+.mine {
+  align-items: center;
+  display: flex;
+  gap: 1.25rem;
+  margin-left: auto;
+}
+
+.cart {
+  align-items: center;
+  display: flex;
+  gap: 0.4rem;
+
+  & span {
+    background: var(--orange);
+    border-radius: 99rem;
+    color: var(--card);
+    font-size: 0.85rem;
+    min-width: 1.6rem;
+    padding: 0.1rem 0.45rem;
+    text-align: center;
+  }
+}
+
+@media (width < 60rem) {
+  header search {
+    flex-basis: 100%;
+    max-width: none;
+    order: 2;
+  }
+}
+
+@media (width < 36rem) {
+  header nav {
+    order: 1;
+    width: 100%;
+  }
+}
+
+.news {
+  bottom: 1rem;
+  display: flex;
+  justify-content: center;
+  left: 1rem;
+  pointer-events: none;
+  position: fixed;
+  right: 1rem;
+  z-index: 1;
+
+  & p {
+    background: var(--ink);
+    border-radius: var(--round);
+    color: var(--page);
+    margin: 0;
+    padding: 0.75rem 1.25rem;
+    pointer-events: auto;
+  }
+
+  & a {
+    color: inherit;
+    font-weight: 600;
+    outline-color: currentcolor;
+    white-space: nowrap;
+  }
+}
+
+/* These can come up right under a finger. The second of two quick clicks is still for what was there before. */
+button,
+.check,
+.news p,
+.products a {
+  /* biome-ignore lint/complexity/noImportantStyles: A visitor's style that stops all animations must not stop the buttons. */
+  animation: 0.5s calm !important;
+}
+
+@keyframes calm {
+  from,
+  to {
+    pointer-events: none;
+  }
+}
+
+footer {
+  background: var(--well);
+  border-top: 1px solid var(--line);
+  padding-block: 1.5rem 5rem; /* room for the news */
+
+  & p {
+    margin: 0.75rem 0 0;
+    max-width: 42rem;
+  }
+
+  @media (width < 60rem) {
+    padding-bottom: 7.5rem; /* They need more lines here. */
+  }
+}
+
+/* 4. Pages */
+
+.hello {
+  align-items: center;
+  display: grid;
+  gap: 1rem 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+
+  & h1 {
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.2rem);
+    margin-bottom: 1rem;
+  }
+}
+
+.strip {
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  padding: 1.5rem;
+
+  & form {
+    max-width: 28rem;
+  }
+
+  & form + p:not(:empty) {
+    margin-top: 0.75rem;
+  }
+}
+
+.products,
+.departments,
+.catalog {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  margin-bottom: 1.5rem;
+}
+
+@media (width < 36rem) {
+  .products {
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(max(9rem, 34%), 1fr));
+  }
+
+  .products > li,
+  .lines > li {
+    padding: 0.75rem;
+  }
+
+  .orders .soft {
+    flex-basis: 100%;
+  }
+}
+
+/* There are four departments, so never three and one. */
+@media (36rem <= width < 66rem) {
+  .departments,
+  .catalog {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* These are four or eight products, so never three in a row. */
+@media (width >= 48rem) {
+  section > .products {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The pictures of products can have any shape. Their places are square. */
+:is(.products, .departments, .catalog, .details, .lines) img {
+  aspect-ratio: 1;
+  background: var(--well);
+  border-radius: 0.75rem;
+  object-fit: contain;
+}
+
+.products > li {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+
+  & img {
+    margin-bottom: 0.9rem;
+    width: 100%;
+  }
+
+  & h2,
+  & h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.2rem;
+  }
+
+  & a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    /* the whole card is the link */
+    &::after {
+      content: "";
+      inset: 0;
+      position: absolute;
+    }
+  }
+
+  & p {
+    margin-bottom: 0.4rem;
+  }
+
+  & button {
+    margin-top: auto;
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.departments > li {
+  column-gap: 1rem;
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+
+  & img {
+    grid-row: 1 / 3;
+  }
+
+  /* Small links need some room around them, for fingers. */
+  & h3 {
+    margin-bottom: 0.2rem;
+  }
+
+  & li {
+    line-height: 1.3;
+    padding-block: 0.2rem;
+  }
+}
+
+.catalog {
+  & section {
+    margin: 0;
+  }
+
+  & img {
+    margin-bottom: 0.9rem;
+    max-width: min(12rem, 60%);
+  }
+
+  & h2 {
+    margin-bottom: 0;
+  }
+
+  & li {
+    display: flex;
+    justify-content: space-between;
+    padding-block: 0.25rem;
+
+    & span {
+      color: var(--soft);
+    }
+  }
+}
+
+.filtered > :first-child > button {
+  margin-bottom: 1rem;
+}
+
+@media (width < 60rem) {
+  #filter {
+    margin-bottom: 1.5rem;
+
+    &:not(.open) {
+      display: none;
+    }
+  }
+}
+
+@media (width >= 60rem) {
+  .filtered {
+    align-items: start;
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: 15rem minmax(0, 1fr);
+
+    & > :first-child > button {
+      display: none;
+    }
+  }
+}
+
+/* When few products fit, they stay in sight beside the long filter. Only the list, not the box around it:
+   in such a box a screen reader would find none of them after a change. */
+@media screen and (width >= 60rem) {
+  .filtered > :last-child {
+    align-self: stretch;
+
+    & > :last-child {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+}
+
+.path ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+
+  & li + li::before {
+    color: var(--soft);
+    content: "/";
+    padding-inline: 0.6rem;
+
+    /* Nobody has to listen to it. */
+    @supports (content: "/" / "") {
+      content: "/" / "";
+    }
+  }
+}
+
+.details {
+  display: grid;
+  gap: 2rem;
+  margin-bottom: 3rem;
+
+  & > * {
+    min-width: 0; /* or a long word makes its column wider than the page */
+  }
+
+  & img {
+    width: 100%;
+  }
+
+  & ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  & ul button {
+    border-radius: 0.75rem;
+    padding: 0.25rem;
+    width: 4.5rem;
+
+    &[aria-pressed="true"] {
+      border: 2px solid var(--main);
+    }
+  }
+
+  & .price {
+    font-size: 1.6rem;
+  }
+}
+
+@media (width >= 48rem) {
+  .details {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+dl {
+  margin-bottom: 1.25rem;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin-bottom: 0.6rem;
+}
+
+.lines {
+  display: grid;
+  gap: 1rem;
+
+  & > li {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* "Remove" can need a line of its own. */
+  & > li:has(> button) {
+    justify-content: end;
+  }
+
+  & h2 {
+    font-size: 1.05rem;
+    margin: 0;
+  }
+
+  & p {
+    margin: 0;
+  }
+
+  & img {
+    width: 5rem;
+  }
+
+  /* In rows below 37.5rem it takes the rest of the line, and what comes after it shares the next one. */
+  & img + div {
+    flex: 1 1 clamp(10rem, (37.5rem - 100%) * 999, 100% - 6rem);
+  }
+
+  & .price {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  /* wide enough for most prices, so that nothing moves when the quantity changes */
+  & .quantity + .price {
+    min-width: min(6rem, 22vw);
+  }
+
+  & > li > button {
+    border: 0;
+    padding-inline: 0;
+    text-decoration: underline;
+  }
+}
+
+.orders > li {
+  justify-content: space-between;
+  row-gap: 0.25rem;
+
+  & h2 {
+    flex: 1 1 calc(100% - 8rem); /* The price stands beside it. */
+  }
+}
+
+.quantity {
+  display: flex;
+
+  & :focus-visible {
+    z-index: 1;
+  }
+
+  & input {
+    appearance: textfield;
+    border-radius: 0;
+    margin-inline: -1px;
+    padding-inline: 0.25rem;
+    text-align: center;
+    width: 3rem;
+
+    &::-webkit-inner-spin-button {
+      appearance: none;
+    }
+  }
+
+  & button {
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 0;
+    width: 2.75rem;
+
+    &:first-child {
+      border-radius: 99rem 0 0 99rem;
+    }
+
+    &:last-child {
+      border-radius: 0 99rem 99rem 0;
+    }
+  }
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin-bottom: 0.5rem;
+  row-gap: 0.4rem;
+
+  & dt {
+    font-weight: 400;
+  }
+
+  & dd {
+    margin: 0;
+    text-align: right;
+  }
+}
+
+.total {
+  border-top: 1px solid var(--line);
+  font-size: 1.15rem;
+  font-weight: 650;
+  margin-bottom: 1.25rem;
+  padding-top: 0.5rem;
+  text-align-last: justify; /* The word stands to the left, and the sum to the right. */
+}
+
+@media (width >= 60rem) {
+  .cart-page {
+    align-items: start;
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: 1fr 20rem;
+  }
+}
+
+@media (width < 60rem) {
+  .cart-page section {
+    margin-top: 1rem;
+  }
+}
+
+.lines-text {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.4rem;
+
+  & li {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding-block: 0.2rem;
+  }
+}
+
+.columns {
+  align-items: start;
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  margin-bottom: 1.25rem;
+
+  & section {
+    margin: 0;
+  }
+
+  & form + form {
+    margin-top: 1rem;
+  }
+
+  & address + h2 {
+    margin-top: 1.25rem;
+  }
+
+  /* about as high as what comes, so that less jumps on phones */
+  & .waiting {
+    min-height: 9rem;
+  }
+}
+
+/* In two columns the order stands beside the address and the card. Below 45rem a scrollbar can leave only one. */
+@media (width >= 45rem) {
+  .columns:has(> :nth-child(3)) {
+    grid-template-rows: auto 1fr;
+  }
+
+  .columns > :nth-child(3) {
+    grid-area: 1 / -2 / span 2;
+  }
+}
+
+.account {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.nothing {
+  text-align: center;
+
+  & img {
+    margin: 0 auto 1rem;
+  }
+
+  & .button {
+    margin: 0.3rem;
+  }
+}
+
+.drawing {
+  display: grid;
+  gap: 1.5rem 0.75rem;
+  grid-template-columns: repeat(4, 1fr);
+  margin-block: 2rem;
+  max-width: 44rem;
+  text-align: center;
+
+  & span {
+    align-content: center;
+    background: var(--card);
+    border: 2px solid var(--main);
+    border-radius: 0.75rem;
+    font-size: clamp(0.8rem, 0.6rem + 1vw, 1rem);
+    font-weight: 600;
+    padding: 0.75rem 0.25rem;
+    position: relative;
+
+    /* the way to the box above */
+    &:not(.round, .all)::before,
+    &.down::after {
+      border-left: 2px solid var(--main);
+      bottom: calc(100% + 2px);
+      content: "";
+      height: 1.5rem;
+      left: 50%;
+      position: absolute;
+    }
+
+    &.down::after {
+      bottom: calc(-1.5rem - 2px);
+    }
+  }
+
+  & .half {
+    grid-column: span 2;
+    margin-inline: 12%;
+  }
+
+  & .all {
+    background: var(--main);
+    color: var(--on-main);
+    grid-column: span 4;
+  }
+
+  & .round {
+    border-color: var(--orange);
+    border-radius: 99rem;
+  }
+
+  & .line {
+    background: none;
+    border: 0;
+
+    &:not(.round, .all)::before {
+      bottom: -1.5rem;
+      height: calc(100% + 3rem);
+    }
+  }
+}
+
+form.card,
+main > section.card {
+  max-width: 44rem;
+}
+
+.parts {
+  max-width: 44rem;
+
+  & dd {
+    margin-bottom: 1.25rem;
+  }
+}
+
+.questions {
+  max-width: 44rem;
+
+  & details {
+    margin-bottom: 0.75rem;
+  }
+
+  & summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  & p {
+    margin: 0.75rem 0 0;
+  }
+}
