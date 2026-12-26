@@ -117,7 +117,7 @@ const linesOf = (turn?: Element | null) => [...(turn?.querySelectorAll('h3, .pie
 
 /** Says who answers, or nothing if the shop has no helper. As long as the API has not said it, the last page knew. */
 export function useWho() {
-  const { data: settings } = useLoad(api.getSettings);
+  const { data: settings } = useShop().settings;
   return settings ? settings.chat : read().by;
 }
 

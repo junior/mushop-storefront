@@ -106,13 +106,13 @@ interface MissingProps {
 
 /** Stands where something from the API belongs, until all its parts are there. */
 export function Missing({ parts, heading = 'title' }: MissingProps) {
-  const { cart, customer } = useShop();
+  const { cart, customer, settings } = useShop();
   const problem = parts.find((part) => part.problem)?.problem;
 
-  /** Asks for the cart and the customer, too. The header needs them, and has no button of its own. */
+  /** Asks for what the header and the chat need, too. They have no button of their own. */
   async function again() {
     await focusOn(heading);
-    for (const part of [...parts, cart, customer]) if (part.data === undefined) part.again();
+    for (const part of [...parts, cart, customer, settings]) if (part.data === undefined) part.again();
   }
 
   return (

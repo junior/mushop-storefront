@@ -88,6 +88,7 @@ function useEverything(always: boolean) {
     if (customer) remember(true);
     return customer;
   });
+  const settings = useLoad(api.getSettings);
   const [news, say] = useState<News>();
 
   /** Shows a change of the cart at once, and after the newest one what the API has. */
@@ -159,6 +160,7 @@ function useEverything(always: boolean) {
   return {
     cart,
     customer,
+    settings,
     news,
     say,
     add: ({ id, title, price }: api.Product) => {
