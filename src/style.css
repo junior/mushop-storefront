@@ -15,8 +15,8 @@
   --bad: light-dark(#9a291d, #f8b2a8);
   --on-bad: light-dark(#fce7e3, #46221d);
   --round: 1.25rem;
-  /* What gets the focus stays clear of the news and the button at the bottom. */
-  scroll-padding-bottom: 7rem;
+  /* What gets the focus stays clear of the edge, and of the news and the button at the bottom. */
+  scroll-padding-block: 1rem 7rem;
 }
 
 /* 1. Everything */

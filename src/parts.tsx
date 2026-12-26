@@ -25,6 +25,12 @@ export function leave(href: string, how: 'assign' | 'replace' = 'assign') {
   });
 }
 
+/** Gives a heading the focus and shows it at once. WebKit itself does so later, and not at all if the page changes meanwhile. */
+export function goTo(heading: HTMLElement) {
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({ block: 'nearest' });
+}
+
 /**
  * A control goes away. The heading of its card or page gets the focus, unless somebody has gone on.
  * What takes the place of the control waits for the end of this, or a screen reader does not say the heading.
@@ -39,7 +45,8 @@ export async function focusOn(id: string) {
   heading.tabIndex = -1;
   getSelection()?.removeAllRanges(); // Or a screen reader reads on from where the control was, not from the heading.
   // The title can be far up. Only somebody who uses the keyboard has to go there, to see the focus.
-  heading.focus({ preventScroll: id === 'title' && !control?.matches(':focus-visible') });
+  if (id !== 'title' || control?.matches(':focus-visible')) goTo(heading);
+  else heading.focus({ preventScroll: true });
   await new Promise((resolve) => setTimeout(resolve, 100));
 }
 

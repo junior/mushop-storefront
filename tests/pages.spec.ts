@@ -515,6 +515,7 @@ test('a review appears on the page, and says that nobody else sees it', async ({
     await expect(page.getByText(words).and(outsideTheForm).first()).toBeVisible();
   expect(await page.getByRole('blockquote').innerText()).toBe('Soft.\nDo it again.');
   await expect(page.getByRole('heading', { name: 'Morning Purr Brush' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Morning Purr Brush' })).toBeInViewport({ ratio: 1 });
 });
 
 test('the newsletter says thank you, and that no mail will come', async ({ page }) => {
