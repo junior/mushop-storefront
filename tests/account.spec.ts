@@ -1016,6 +1016,7 @@ test.describe('signing out', () => {
     await putIntoCart(page, 'MU-301');
     await page.goto('/personal.html');
     await expect(link(page, 'Cart, 1 item')).toBeVisible();
+    await expect(page.getByText('This also empties your cart.')).toBeVisible();
     let asked = 0;
     page.on('request', (r) => {
       if (r.url().endsWith('/api/profile')) asked++;

@@ -58,7 +58,9 @@ function SignOut() {
         remember(false);
         await leave('/');
       }}
-    />
+    >
+      <p className="soft">This also empties your cart.</p>
+    </Form>
   );
 }
 
