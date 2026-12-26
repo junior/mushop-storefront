@@ -1909,6 +1909,55 @@ test.describe('the panel', () => {
     }
   });
 
+  test('has space between the talk and the field only while there is news', async ({ page }) => {
+    await page.setViewportSize(small);
+    await page.goto('/about.html');
+    await open(page);
+    const space = () =>
+      panel(page).evaluate((dialog) => {
+        const [talk, form] = ['.talk', 'form'].map((one) => dialog.querySelector(one)?.getBoundingClientRect());
+        return Math.round((form?.top ?? 0) - (talk?.bottom ?? 0));
+      });
+    expect(await space()).toBe(0);
+    await button(page, 'Find a brush under 15 dollars').click();
+    await button(page, 'Add to cart: Morning Purr Brush').click();
+    const news = panel(page).getByText('Morning Purr Brush is in your cart.');
+    await expect(news).toBeInViewport({ ratio: 1 });
+    const height = await news.evaluate((one) => one.closest('.news')?.getBoundingClientRect().height);
+    expect(await space()).toBeGreaterThan((height ?? 0) + 4); // so it does not touch the field
+  });
+
+  for (const [at, list] of Object.entries({ '/': '.departments', '/catalog.html': '.catalog' }))
+    test(`never leaves one department alone beside three on ${at}`, async ({ page }) => {
+      const rows = () =>
+        page.locator(list).evaluate((all) => {
+          const tops = [...all.children].map((one) => Math.round(one.getBoundingClientRect().top));
+          return [...new Set(tops)].map((top) => tops.filter((other) => other === top).length);
+        });
+      await page.goto(at);
+      await expect(page.locator(list)).toBeVisible();
+      for (const [width, expected] of [
+        [320, [1, 1, 1, 1]],
+        [640, [2, 2]],
+        [1024, [2, 2]],
+        [1039, [2, 2]],
+        [1040, [4]],
+      ] as const) {
+        await page.setViewportSize({ width, height: 720 });
+        await expect.poll(rows, `${width}`).toEqual(expected);
+      }
+      await open(page); // It takes a part of the width.
+      for (const [width, expected] of [
+        [1280, [2, 2]],
+        [1695, [2, 2]],
+        [1696, [4]],
+        [1280, [2, 2]], // In WebKit a page can stay as wide as it was.
+      ] as const) {
+        await page.setViewportSize({ width, height: 720 });
+        await expect.poll(rows, `${width}, beside the panel`).toEqual(expected);
+      }
+    });
+
   test('stands below the header, also with the banner of a preview', async ({ page }) => {
     await page.route('**/config.json', (route) => route.fulfill({ json: { version: '3.2.0-beta.1' } }));
     await page.setViewportSize({ width: 1280, height: 640 });
