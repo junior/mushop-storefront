@@ -19,6 +19,8 @@ export default defineConfig({
   use: {
     baseURL: process.env.SHOP ?? 'http://localhost:8080',
     trace: 'retain-on-failure',
+    // Firefox offers what earlier tests have typed. Its list can open over the next button, and takes the click then.
+    launchOptions: { firefoxUserPrefs: { 'browser.formfill.enable': false } },
   },
   projects: [
     // What the image sends. "npm start" is another server, so these tests are not for it.
