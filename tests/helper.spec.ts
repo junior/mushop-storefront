@@ -152,14 +152,18 @@ const scroll = (page: Page, by: number) =>
 
 /** Scrolls until this line stands at the top. */
 const readOn = async (page: Page, line: string) => {
-  const below = await talk(page)
-    .getByText(line)
-    .evaluate((line) => {
-      const talk = line.closest('.talk');
-      const box = talk && getComputedStyle(talk).overflowY === 'visible' ? talk.closest('dialog') : talk;
-      return line.getBoundingClientRect().top - (box?.getBoundingClientRect().top ?? 0);
-    });
-  await scroll(page, below);
+  const scrollThere = async () => {
+    const below = await talk(page)
+      .getByText(line)
+      .evaluate((line) => {
+        const talk = line.closest('.talk');
+        const box = talk && getComputedStyle(talk).overflowY === 'visible' ? talk.closest('dialog') : talk;
+        return line.getBoundingClientRect().top - (box?.getBoundingClientRect().top ?? 0);
+      });
+    await scroll(page, below);
+  };
+  await scrollThere();
+  await scrollThere(); // The products can come right after the first time, before the browser tells that it has scrolled.
 };
 
 /** The first line that is in sight is this one, and it stands so many pixels below the top. */
@@ -833,8 +837,11 @@ test.describe('what the helper finds', () => {
     const agent = await pretend(page);
     await page.goto('/about.html');
     await open(page);
-    await ask(page, 'Which one?');
-    await agent.say(words('MU-301'), done);
+    await ask(page, 'Which one is it?');
+    await agent.say(words('MU-302'), done);
+    await expect(button(page, 'Add to cart: Long Coat Slicker')).toBeVisible(); // Now the products are there.
+    await ask(page, 'And which other one?');
+    await agent.say(words('MU-301', 'other'), done);
     await expect(spoken(page, /^Morning Purr Brush, \$9\.40, In stock\.$/)).toHaveCount(1);
     await expect(talk(page).locator('p:empty')).toHaveCount(0); // It would leave a gap.
   });
@@ -1878,7 +1885,7 @@ test.describe('the panel', () => {
   test('leaves a text where it is, too, if no link is near', async ({ page }) => {
     await page.setViewportSize(large);
     await page.goto('/product.html?id=MU-301');
-    await expect(button(page, 'Add to cart: Morning Purr Brush')).toBeVisible();
+    await expect(main(page).getByRole('heading', { name: 'More like this' })).toBeVisible(); // so the page is long enough
     await expect(opener(page)).toBeVisible();
     const text = await page.evaluateHandle(() => {
       scrollTo(0, 230);
@@ -2170,7 +2177,7 @@ test.describe('the panel', () => {
       page.evaluate(
         ([x, y]) => {
           const isLink = () => !!document.elementFromPoint(x, y)?.closest('main a');
-          while (!isLink() && scrollY < 2000) scrollBy(0, 10);
+          for (let i = 0; i < 200 && !isLink(); i++) scrollBy(0, 10); // There may be no products yet.
           return isLink();
         },
         [x + width / 2, y + height / 2] as const,
