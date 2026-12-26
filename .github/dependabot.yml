@@ -1,24 +1,22 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for more information:
-# https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
-# https://containers.dev/guide/dependabot
-
 version: 2
 updates:
- - package-ecosystem: "devcontainers"
-   directory: "/"
-   schedule:
-     interval: weekly
- # npm: security updates only, all in one pull request. The limit of 0 turns the
- # version updates off; security updates do not count against it.
- - package-ecosystem: "npm"
-   directory: "/"
-   schedule:
-     interval: weekly
-   open-pull-requests-limit: 0
-   groups:
-     npm-security:
-       applies-to: security-updates
-       patterns:
-         - "*"
+  # Only when a package has a security problem, and then all in one pull request.
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 0
+    groups:
+      npm-security: { applies-to: security-updates, patterns: ["*"] }
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      docker: { patterns: ["*"] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
+  - package-ecosystem: devcontainers
+    directory: /
+    schedule: { interval: monthly }

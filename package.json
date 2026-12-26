@@ -1,46 +1,29 @@
 {
   "name": "mushop-storefront",
-  "version": "2.4.0",
-  "description": "MuShop eCommerce demo",
+  "version": "3.0.0",
+  "description": "The pages of MuShop, a demo shop for cats",
+  "private": true,
   "license": "Apache-2.0",
+  "type": "module",
   "scripts": {
-    "start": "gulp",
-    "server": "gulp server",
-    "watch": "gulp watch",
-    "build": "gulp build --production"
+    "start": "vite",
+    "build": "vite build",
+    "check": "biome check && tsc",
+    "test": "playwright test"
   },
   "dependencies": {
-    "axios": "^1.21.0",
-    "core-js": "^3.47.0",
-    "uikit": "3.25.5"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.6",
-    "@babel/preset-env": "^7.14.4",
-    "@fontsource-variable/quicksand": "^5.3.1",
-    "autoprefixer": "^10.4.23",
-    "babel-loader": "^8.2.2",
-    "browser-sync": "^3.0.4",
-    "del": "^6.0.0",
-    "dotenv": "^10.0.0",
-    "gulp": "^5.0.1",
-    "gulp-csso": "^4.0.1",
-    "gulp-less": "^5.0.0",
-    "gulp-postcss": "^10.0.0",
-    "gulp-pug": "^5.0.0",
-    "http-proxy-middleware": "^3.0.10",
-    "minimist": "^1.2.8",
-    "postcss": "^8.5.23",
-    "pug": "^3.0.3",
-    "sharp": "^0.35.6",
-    "webpack": "^5.104.1",
-    "webpack-stream": "^7.0.0"
-  },
-  "browserslist": [
-    "last 2 versions",
-    "not ie <= 9"
-  ],
-  "engines": {
-    "node": ">=24"
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.11",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
   }
 }
