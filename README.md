@@ -33,8 +33,8 @@ Open http://localhost:3000 and sign in as `coolcat` with the password `coolcat`,
 your own. What you change in `src` shows up at once. `MUSHOP_STOREFRONT` lets the API show the pages at
 its own address too, http://localhost:8080. The links that AI assistants give you lead there.
 
-The log of the API has the first questions of every page twice. That is React, which starts a page twice
-during development to find mistakes. The built pages ask once.
+The log of the API has most of the first questions of a page twice. That is React, which starts a page
+twice during development to find mistakes. The built pages ask once.
 
 If the API is somewhere else, say so: `API_PROXY=https://shop.example.com npm start`. Use Chrome or
 Firefox for that, because Safari does not keep the cookie of an https shop on http://localhost.
@@ -94,7 +94,8 @@ and 3.1.0 that is the chat.
 
 The tests use the shop like a customer, in Chromium, Firefox and WebKit, and with the window and the
 touch of a phone. They need the whole shop, with the API in front, at http://localhost:8080 or at the
-address in `SHOP`. While you change something, one browser is enough:
+address in `SHOP`. If that is not on `localhost`, the API needs it in `MUSHOP_PUBLIC_URL`, too. While you
+change something, one browser is enough:
 
 ```sh
 npx playwright install --with-deps chromium
@@ -122,7 +123,8 @@ the answers of the helper.
 
 Every page is loaded from the server, so each has an address of its own and there is no router. The API
 describes its calls in
-[storefront.openapi.json](https://github.com/junior/mushop-api/blob/main/api/storefront.openapi.json).
+[storefront.openapi.json](https://github.com/junior/mushop-api/blob/main/api/storefront.openapi.json),
+and the one of the chat in [helper.md](https://github.com/junior/mushop-api/blob/main/docs/helper.md).
 
 To make another shop of it, change the name wherever you find `MuShop` and in the logo in
 [src/frame.tsx](src/frame.tsx), the departments in [src/departments.ts](src/departments.ts), the colors
