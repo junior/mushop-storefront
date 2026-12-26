@@ -1187,6 +1187,52 @@ test.describe('the talk', () => {
       await expectToRead(page, 'Line 120.');
     });
 
+    test('keeps the field in sight if somebody has scrolled before the keyboard comes', async ({ page }) => {
+      const agent = await pretend(page);
+      await page.setViewportSize({ width: 390, height: 740 });
+      await page.goto('/about.html');
+      await open(page);
+      await ask(page, 'Why?');
+      await agent.say(words(lines(100)));
+      await expect(talk(page)).toContainText('Line 139.');
+      await field(page).tap();
+      await readOn(page, 'Line 110.');
+      await resize(page, { width: 390, height: 420 });
+      await page.waitForTimeout(300); // The browser scrolls to the field, too.
+      await expect(field(page)).toBeInViewport({ ratio: 1 });
+      await page.keyboard.type('And');
+      await agent.say(words('\nMU-301\nMU-302'), done);
+      await expect(button(page, 'Add to cart: Morning Purr Brush')).toBeAttached();
+      await page.waitForTimeout(300); // Now nothing moves it any more.
+      await expect(field(page)).toBeInViewport({ ratio: 1 });
+    });
+
+    test('keeps the field in sight while they write and the words come, until they read on', async ({ page }) => {
+      const agent = await pretend(page);
+      await page.setViewportSize({ width: 390, height: 740 });
+      await page.goto('/about.html');
+      await open(page);
+      await ask(page, 'Why?');
+      await agent.say(words(lines(100)));
+      await expect(talk(page)).toContainText('Line 139.');
+      await field(page).tap();
+      await resize(page, { width: 390, height: 420 });
+      await page.waitForTimeout(300); // The browser scrolls to the field, too.
+      await page.keyboard.type('And');
+      await agent.say(words(`\n${lines(200)}`));
+      await expect(talk(page)).toContainText('Line 239.');
+      await expect(field(page)).toBeInViewport({ ratio: 1 });
+      await readOn(page, 'Line 210.');
+      await agent.say(words(`\n${lines(300)}`));
+      await expect(talk(page)).toContainText('Line 339.');
+      await expectToRead(page, 'Line 210.');
+      await field(page).tap();
+      await page.keyboard.type('!');
+      await agent.say(words(`\n${lines(400)}`), done);
+      await expectAnswer(page, 'Line 439.');
+      await expect(field(page)).toBeInViewport({ ratio: 1 });
+    });
+
     for (const what of ['the line that somebody reads', 'the field'])
       test(`stays at ${what} while they write and the answer ends`, async ({ page }) => {
         const agent = await pretend(page);
