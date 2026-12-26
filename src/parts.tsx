@@ -221,6 +221,7 @@ export function AddButton({ product }: { product: Product }) {
       className="main"
       aria-label={`${text}: ${product.title}`}
       disabled={!product.stock}
+      onKeyDown={(event) => event.repeat && event.key === 'Enter' && event.preventDefault()} // or it adds many
       onClick={() => add(product)}
     >
       {text}

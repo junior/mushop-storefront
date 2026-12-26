@@ -715,6 +715,15 @@ test.describe('adding to the cart', () => {
     await expect.poll(() => inCart(page)).toEqual({ 'MU-301': 1 });
   });
 
+  test('counts a held Enter key once', async ({ page }) => {
+    await page.goto('/subcategory.html?category=Brushes');
+    await add(page, 'Morning Purr Brush').focus();
+    for (let i = 0; i < 6; i++) await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await add(page, 'Long Coat Slicker').click(); // One change comes after the other, so this is the last one.
+    await expect.poll(() => inCart(page)).toEqual({ 'MU-301': 1, 'MU-302': 1 });
+  });
+
   test('counts every click, also two quick ones', async ({ page }) => {
     await page.goto('/subcategory.html?category=Brushes');
     await add(page, 'Morning Purr Brush').dblclick();
