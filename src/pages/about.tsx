@@ -167,7 +167,7 @@ const features: Feature[] = [
     title: 'One command to start',
     icon: 'command',
     color: 'yellow',
-    text: 'Docker Compose builds and starts all of it, with sample data. It needs no database, no account and no key.',
+    text: 'Docker Compose starts all of it, with sample data. It needs no database, no account and no key.',
     more: 'Start it',
     href: `${apiOnGitHub}#start-it`,
   },
