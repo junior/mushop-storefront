@@ -205,6 +205,19 @@ test('what is below the content comes together with it, so that nothing jumps', 
   await expect(button('Subscribe')(page)).toBeVisible();
 });
 
+test('no link leads nowhere', async ({ page }) => {
+  const found = new Set<string>();
+  for (const { at, there = (page: Page) => page.getByRole('contentinfo') } of addresses.filter((a) => !a.customer)) {
+    await page.goto(at);
+    await expect(there(page)).toBeVisible();
+    for (const way of await ways(page.getByRole('link'))) if (way?.startsWith('/')) found.add(way);
+  }
+  expect(found.size).toBeGreaterThan(50);
+  const lost: string[] = [];
+  for (const way of found) if (!(await page.request.get(way)).ok()) lost.push(way);
+  expect(lost).toEqual([]);
+});
+
 test('the words about something that is away have no barrier, light or dark', async ({ page }) => {
   await away(page, '/catalogue');
   await page.goto('/catalog.html');

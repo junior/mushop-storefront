@@ -102,8 +102,8 @@ npx playwright install --with-deps chromium
 npm test -- --project chromium
 ```
 
-`npm test` alone runs all of them, and those that need no browser: for the web server in the image and for
-the answers of the helper.
+`npm test` alone runs all of them, and those that need no browser: for the web server in the image, for
+`npm start` and for the answers of the helper.
 [ci.yml](.github/workflows/ci.yml) shows how to start the image and the API for that.
 
 ## Find your way

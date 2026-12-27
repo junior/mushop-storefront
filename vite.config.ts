@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import { build, defineConfig, type Plugin } from 'vite';
 import shop from './package.json' with { type: 'json' };
 import { type PageName, pageAt, titles } from './src/titles.ts';
 
@@ -11,6 +11,13 @@ const page = (html: string, name: PageName) =>
   html
     .replace('data-page="index"', `data-page="${name}"`)
     .replace(/<title>.*<\/title>/, `<title>${titles[name]}</title>`);
+
+/** The licenses of all packages in the pages. Only a build knows them, so "npm start" makes one for whoever asks. */
+async function licenses() {
+  const made = await build({ logLevel: 'error', build: { write: false } });
+  const file = 'output' in made && made.output.find(({ fileName }) => fileName === 'licenses.txt');
+  return file && file.type === 'asset' ? file.source : '';
+}
 
 const everyPage: Plugin = {
   name: 'every-page',
@@ -36,6 +43,10 @@ const everyPage: Plugin = {
         async function answer() {
           const [path = '/'] = (request.originalUrl ?? '/').split('?');
           if (path === '/config.json') return response.setHeader('Content-Type', 'application/json').end(settings);
+          if (path === '/licenses.txt') {
+            const text = await licenses();
+            return response.setHeader('Content-Type', 'text/plain').end(text);
+          }
           const name = pageAt(path);
           const html = page(await readFile('index.html', 'utf8'), name ?? '404');
           response.statusCode = name ? 200 : 404;
