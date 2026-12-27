@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.1.1
+
+Fixed:
+
+- "Try again" brings back the chat and the sample customer, too, if they were missing.
+- On a phone the field of the chat stays in sight for somebody who writes while an answer comes.
+- A held Enter key puts a product into the cart once.
+- The filter takes 0 as the highest price. In Firefox, "Clear the filter" also empties a price field that
+  holds no number.
+- The pages of an account say that signing out also empties the cart.
+- Beside the open chat the four departments stand two and two, or all in one row, and never three and one.
+- In WebKit, the engine of Safari, the page gets its new width when the window changes beside the open chat.
+  A review that somebody has just written always comes into sight, and so does the heading of the cart
+  after "Remove" from the keyboard.
+
 ## 3.1.0
 
 New:

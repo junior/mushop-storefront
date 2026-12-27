@@ -1,6 +1,6 @@
 import * as api from '../api.ts';
 import { Field, Form, leave, Missing, Page, parameter } from '../parts.tsx';
-import { noCookie, remember, useLoad, useShop } from '../shop.tsx';
+import { noCookie, remember, useShop } from '../shop.tsx';
 import { pageAt } from '../titles.ts';
 import { AccountLinks } from './account.tsx';
 
@@ -16,8 +16,7 @@ async function enter(customer: Promise<api.Customer | null | undefined>) {
 }
 
 export function SignIn() {
-  const { customer } = useShop();
-  const settings = useLoad(api.getSettings);
+  const { customer, settings } = useShop();
   const guest = settings.data?.guest;
 
   if (customer.data)

@@ -2,7 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
-/** Every call that the pages may make. The API describes them in its file api/storefront.openapi.json. */
+/** Every call that the pages may make. The API describes them in api/storefront.openapi.json and docs/helper.md. */
 const calls = [
   'GET /config',
   'POST /helper',

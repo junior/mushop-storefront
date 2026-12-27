@@ -133,6 +133,13 @@ test('"Try again" also brings back the name and the number in the header', async
   await expect(header(page, 'Cart, 1 item')).toBeVisible();
 });
 
+test('"Try again" also brings back the helper and the sample customer', async ({ page }) => {
+  await away(page, /^\/api\//);
+  await page.goto('/auth.html');
+  await expectToComeBack(page, words.catalogue, button('Use the sample customer')(page));
+  await expect(button('Ask the helper')(page)).toBeVisible();
+});
+
 for (const [path, problem] of [
   ['/cart', words.cart],
   ['/catalogue', words.catalogue],

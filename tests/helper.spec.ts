@@ -152,14 +152,18 @@ const scroll = (page: Page, by: number) =>
 
 /** Scrolls until this line stands at the top. */
 const readOn = async (page: Page, line: string) => {
-  const below = await talk(page)
-    .getByText(line)
-    .evaluate((line) => {
-      const talk = line.closest('.talk');
-      const box = talk && getComputedStyle(talk).overflowY === 'visible' ? talk.closest('dialog') : talk;
-      return line.getBoundingClientRect().top - (box?.getBoundingClientRect().top ?? 0);
-    });
-  await scroll(page, below);
+  const scrollThere = async () => {
+    const below = await talk(page)
+      .getByText(line)
+      .evaluate((line) => {
+        const talk = line.closest('.talk');
+        const box = talk && getComputedStyle(talk).overflowY === 'visible' ? talk.closest('dialog') : talk;
+        return line.getBoundingClientRect().top - (box?.getBoundingClientRect().top ?? 0);
+      });
+    await scroll(page, below);
+  };
+  await scrollThere();
+  await scrollThere(); // The products can come right after the first time, before the browser tells that it has scrolled.
 };
 
 /** The first line that is in sight is this one, and it stands so many pixels below the top. */
@@ -833,8 +837,11 @@ test.describe('what the helper finds', () => {
     const agent = await pretend(page);
     await page.goto('/about.html');
     await open(page);
-    await ask(page, 'Which one?');
-    await agent.say(words('MU-301'), done);
+    await ask(page, 'Which one is it?');
+    await agent.say(words('MU-302'), done);
+    await expect(button(page, 'Add to cart: Long Coat Slicker')).toBeVisible(); // Now the products are there.
+    await ask(page, 'And which other one?');
+    await agent.say(words('MU-301', 'other'), done);
     await expect(spoken(page, /^Morning Purr Brush, \$9\.40, In stock\.$/)).toHaveCount(1);
     await expect(talk(page).locator('p:empty')).toHaveCount(0); // It would leave a gap.
   });
@@ -1185,6 +1192,52 @@ test.describe('the talk', () => {
       await expect(field(page)).toBeInViewport({ ratio: 1 });
       await resize(page, high);
       await expectToRead(page, 'Line 120.');
+    });
+
+    test('keeps the field in sight if somebody has scrolled before the keyboard comes', async ({ page }) => {
+      const agent = await pretend(page);
+      await page.setViewportSize({ width: 390, height: 740 });
+      await page.goto('/about.html');
+      await open(page);
+      await ask(page, 'Why?');
+      await agent.say(words(lines(100)));
+      await expect(talk(page)).toContainText('Line 139.');
+      await field(page).tap();
+      await readOn(page, 'Line 110.');
+      await resize(page, { width: 390, height: 420 });
+      await page.waitForTimeout(300); // The browser scrolls to the field, too.
+      await expect(field(page)).toBeInViewport({ ratio: 1 });
+      await page.keyboard.type('And');
+      await agent.say(words('\nMU-301\nMU-302'), done);
+      await expect(button(page, 'Add to cart: Morning Purr Brush')).toBeAttached();
+      await page.waitForTimeout(300); // Now nothing moves it any more.
+      await expect(field(page)).toBeInViewport({ ratio: 1 });
+    });
+
+    test('keeps the field in sight while they write and the words come, until they read on', async ({ page }) => {
+      const agent = await pretend(page);
+      await page.setViewportSize({ width: 390, height: 740 });
+      await page.goto('/about.html');
+      await open(page);
+      await ask(page, 'Why?');
+      await agent.say(words(lines(100)));
+      await expect(talk(page)).toContainText('Line 139.');
+      await field(page).tap();
+      await resize(page, { width: 390, height: 420 });
+      await page.waitForTimeout(300); // The browser scrolls to the field, too.
+      await page.keyboard.type('And');
+      await agent.say(words(`\n${lines(200)}`));
+      await expect(talk(page)).toContainText('Line 239.');
+      await expect(field(page)).toBeInViewport({ ratio: 1 });
+      await readOn(page, 'Line 210.');
+      await agent.say(words(`\n${lines(300)}`));
+      await expect(talk(page)).toContainText('Line 339.');
+      await expectToRead(page, 'Line 210.');
+      await field(page).tap();
+      await page.keyboard.type('!');
+      await agent.say(words(`\n${lines(400)}`), done);
+      await expectAnswer(page, 'Line 439.');
+      await expect(field(page)).toBeInViewport({ ratio: 1 });
     });
 
     for (const what of ['the line that somebody reads', 'the field'])
@@ -1832,7 +1885,7 @@ test.describe('the panel', () => {
   test('leaves a text where it is, too, if no link is near', async ({ page }) => {
     await page.setViewportSize(large);
     await page.goto('/product.html?id=MU-301');
-    await expect(button(page, 'Add to cart: Morning Purr Brush')).toBeVisible();
+    await expect(main(page).getByRole('heading', { name: 'More like this' })).toBeVisible(); // so the page is long enough
     await expect(opener(page)).toBeVisible();
     const text = await page.evaluateHandle(() => {
       scrollTo(0, 230);
@@ -1862,6 +1915,55 @@ test.describe('the panel', () => {
       expect(right).toBeLessThanOrEqual(await beside.evaluate((one) => one.getBoundingClientRect().left));
     }
   });
+
+  test('has space between the talk and the field only while there is news', async ({ page }) => {
+    await page.setViewportSize(small);
+    await page.goto('/about.html');
+    await open(page);
+    const space = () =>
+      panel(page).evaluate((dialog) => {
+        const [talk, form] = ['.talk', 'form'].map((one) => dialog.querySelector(one)?.getBoundingClientRect());
+        return Math.round((form?.top ?? 0) - (talk?.bottom ?? 0));
+      });
+    expect(await space()).toBe(0);
+    await button(page, 'Find a brush under 15 dollars').click();
+    await button(page, 'Add to cart: Morning Purr Brush').click();
+    const news = panel(page).getByText('Morning Purr Brush is in your cart.');
+    await expect(news).toBeInViewport({ ratio: 1 });
+    const height = await news.evaluate((one) => one.closest('.news')?.getBoundingClientRect().height);
+    expect(await space()).toBeGreaterThan((height ?? 0) + 4); // so it does not touch the field
+  });
+
+  for (const [at, list] of Object.entries({ '/': '.departments', '/catalog.html': '.catalog' }))
+    test(`never leaves one department alone beside three on ${at}`, async ({ page }) => {
+      const rows = () =>
+        page.locator(list).evaluate((all) => {
+          const tops = [...all.children].map((one) => Math.round(one.getBoundingClientRect().top));
+          return [...new Set(tops)].map((top) => tops.filter((other) => other === top).length);
+        });
+      await page.goto(at);
+      await expect(page.locator(list)).toBeVisible();
+      for (const [width, expected] of [
+        [320, [1, 1, 1, 1]],
+        [640, [2, 2]],
+        [1024, [2, 2]],
+        [1039, [2, 2]],
+        [1040, [4]],
+      ] as const) {
+        await page.setViewportSize({ width, height: 720 });
+        await expect.poll(rows, `${width}`).toEqual(expected);
+      }
+      await open(page); // It takes a part of the width.
+      for (const [width, expected] of [
+        [1280, [2, 2]],
+        [1695, [2, 2]],
+        [1696, [4]],
+        [1280, [2, 2]], // In WebKit a page can stay as wide as it was.
+      ] as const) {
+        await page.setViewportSize({ width, height: 720 });
+        await expect.poll(rows, `${width}, beside the panel`).toEqual(expected);
+      }
+    });
 
   test('stands below the header, also with the banner of a preview', async ({ page }) => {
     await page.route('**/config.json', (route) => route.fulfill({ json: { version: '3.2.0-beta.1' } }));
@@ -2075,7 +2177,7 @@ test.describe('the panel', () => {
       page.evaluate(
         ([x, y]) => {
           const isLink = () => !!document.elementFromPoint(x, y)?.closest('main a');
-          while (!isLink() && scrollY < 2000) scrollBy(0, 10);
+          for (let i = 0; i < 200 && !isLink(); i++) scrollBy(0, 10); // There may be no products yet.
           return isLink();
         },
         [x + width / 2, y + height / 2] as const,

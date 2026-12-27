@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: junior/mushop-api
-          ref: 9658ccd78b2e646da516db5bbdb1b8c6cec4ac28
+          ref: c3d00b1ee38099679b2a9460597478aecb13a530
           path: api
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0

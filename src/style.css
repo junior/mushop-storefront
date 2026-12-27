@@ -15,8 +15,8 @@
   --bad: light-dark(#9a291d, #f8b2a8);
   --on-bad: light-dark(#fce7e3, #46221d);
   --round: 1.25rem;
-  /* What gets the focus stays clear of the news and the button at the bottom. */
-  scroll-padding-bottom: 7rem;
+  /* What gets the focus stays clear of the edge, and of the news and the button at the bottom. */
+  scroll-padding-block: 1rem 7rem;
 }
 
 /* 1. Everything */
@@ -658,8 +658,11 @@ dialog {
 
   /* the news, while the panel stands over the page */
   & .news {
-    margin: 0 1rem 0.5rem;
     position: static;
+
+    &:not(:empty) {
+      margin: 0 1rem 0.5rem;
+    }
   }
 }
 
@@ -740,11 +743,15 @@ dialog {
   }
 }
 
-/* The page and the open panel stand side by side, so nothing is under it. */
+/*
+The page and the open panel stand side by side, so nothing is under it. The left edge of the page stays where it is.
+If this were padding, WebKit would leave what is in the page as wide as it was when the window changes.
+*/
 @media screen and (width >= 80rem) and (height >= 40rem) {
   main:has(~ #helper > dialog[open]),
   footer:has(~ #helper > dialog[open]) .wide {
-    padding-right: clamp(1rem, 26rem - (100% - 74rem) / 2, 26rem);
+    margin-left: calc(50% - 37rem);
+    max-width: min(74rem, 50% + 12rem);
   }
 
   .news:has(~ #helper > dialog[open]) {
@@ -852,6 +859,12 @@ dialog {
   margin-bottom: 1.5rem;
 }
 
+/* There are four departments, so never three and one: without the room for four, one takes half of it. */
+.departments,
+.catalog {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(15rem, (63rem - 100%) * 9999, 50% - 0.5rem)), 1fr));
+}
+
 @media (width < 36rem) {
   .products {
     gap: 0.75rem;
@@ -865,14 +878,6 @@ dialog {
 
   .orders .soft {
     flex-basis: 100%;
-  }
-}
-
-/* There are four departments, so never three and one. */
-@media (36rem <= width < 66rem) {
-  .departments,
-  .catalog {
-    grid-template-columns: 1fr 1fr;
   }
 }
 

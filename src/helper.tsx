@@ -117,7 +117,7 @@ const linesOf = (turn?: Element | null) => [...(turn?.querySelectorAll('h3, .pie
 
 /** Says who answers, or nothing if the shop has no helper. As long as the API has not said it, the last page knew. */
 export function useWho() {
-  const { data: settings } = useLoad(api.getSettings);
+  const { data: settings } = useShop().settings;
   return settings ? settings.chat : read().by;
 }
 
@@ -335,6 +335,21 @@ function Chat({ by }: { by: string }) {
     talk.place.current = { question: turn.id, line: lines.indexOf(line), below, width: line.clientWidth };
   }
 
+  /** With the keyboard of a phone somebody writes as long as they are in the field, until they scroll away from it. */
+  const isTyping = () => !keys.current && document.activeElement?.id === 'ask' && focused.current !== left.current;
+
+  /** In a low window the field is the end of all that scrolls. The keyboard of a phone can make such a window. */
+  function toField(box: Element) {
+    box.scrollTop = box.scrollHeight;
+    own.current = { box, top: box.scrollTop };
+  }
+
+  // Words that come would push the field away from somebody who writes the next question there.
+  useLayoutEffect(() => {
+    const box = isTyping() && scrolls(panel.current?.querySelector('.talk'));
+    if (box && box === panel.current) toField(box);
+  }, [talk.growing]);
+
   /** What they read stays where it is, whatever comes or goes above it. If nobody has scrolled, that is the last question. */
   function stay(list: HTMLElement | null, isResize = false) {
     const box = scrolls(list);
@@ -352,13 +367,11 @@ function Chat({ by }: { by: string }) {
     let below = place?.below ?? Number.parseFloat(getComputedStyle(list).paddingTop) - above;
     // When a phone is turned, the words of a long line that are above the top take fewer rows, or more.
     if (place && line && below < 0) below *= place.width / line.clientWidth;
-    // In a low window the field can be out of sight. The keyboard of a phone can make one: then somebody writes, until they
-    // scroll away from the field, and what they have read before stays the place.
-    const isAtField = isResize || focused.current !== left.current;
-    const isTyping = isAtField && !keys.current && document.activeElement?.id === 'ask';
+    // The keyboard of a phone comes and goes with a resize. While somebody writes, what they have read before stays the place.
+    if (isResize && !keys.current) left.current = undefined;
     const isWriting = !place && !talk.growing && (talk.draft || (!last && keys.current));
-    if (isLow && (isTyping || isWriting)) box.scrollTop = box.scrollHeight;
-    else if (line) box.scrollTop += top(line) - top(box) - below;
+    if (isLow && (isTyping() || isWriting)) return toField(box);
+    if (line) box.scrollTop += top(line) - top(box) - below;
     own.current = { box, top: box.scrollTop };
   }
 

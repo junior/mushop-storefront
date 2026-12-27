@@ -432,9 +432,29 @@ test.describe('the filter', () => {
       }
   });
 
-  test('shows every product when its address makes no sense', async ({ page }) => {
-    await page.goto('/category.html?from=x&to=x&sort=x');
+  test('finds nothing if nothing may cost anything', async ({ page }) => {
+    await page.goto('/category.html');
+    await openFilter(page);
+    await page.getByLabel('Price to').fill('0');
+    await expect(page.getByText('Nothing fits. Clear the filter.')).toBeVisible();
+  });
+
+  test('can be cleared, too, of what is no price', async ({ page }) => {
+    await page.goto('/category.html');
+    await openFilter(page);
+    const price = page.getByLabel('Price to');
+    await price.pressSequentially('15,60'); // Firefox takes this, and tells the page that the field is empty.
+    await button(page, 'Clear the filter').click();
     await expect(count(page, '30 products')).toBeVisible();
+    await expect(price).toHaveValue('');
+    expect(await price.evaluate((input: HTMLInputElement) => input.checkValidity())).toBe(true);
+  });
+
+  test('shows every product when its address makes no sense', async ({ page }) => {
+    for (const none of ['x', '+']) {
+      await page.goto(`/category.html?from=${none}&to=${none}&sort=${none}`);
+      await expect(count(page, '30 products')).toBeVisible();
+    }
   });
 
   test('offers no choice where there is only one', async ({ page }) => {
@@ -713,6 +733,15 @@ test.describe('adding to the cart', () => {
     await expect(spoken(page, 'Morning Purr Brush is in your cart.')).toBeVisible();
     await expect(cartLink(page, 'Cart, 1 item')).toBeVisible();
     await expect.poll(() => inCart(page)).toEqual({ 'MU-301': 1 });
+  });
+
+  test('counts a held Enter key once', async ({ page }) => {
+    await page.goto('/subcategory.html?category=Brushes');
+    await add(page, 'Morning Purr Brush').focus();
+    for (let i = 0; i < 6; i++) await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await add(page, 'Long Coat Slicker').click(); // One change comes after the other, so this is the last one.
+    await expect.poll(() => inCart(page)).toEqual({ 'MU-301': 1, 'MU-302': 1 });
   });
 
   test('counts every click, also two quick ones', async ({ page }) => {

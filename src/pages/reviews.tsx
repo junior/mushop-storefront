@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import * as api from '../api.ts';
-import { Field, Form, Missing, Page } from '../parts.tsx';
+import { Field, Form, goTo, Missing, Page } from '../parts.tsx';
 import { useLoad } from '../shop.tsx';
 
 interface Review {
@@ -32,7 +32,10 @@ export function Reviews() {
           button="Show the review"
           send={async (fields) => {
             setReview(fields);
-            setTimeout(() => document.getElementById('review')?.focus());
+            setTimeout(() => {
+              const heading = document.getElementById('review');
+              if (heading) goTo(heading);
+            });
           }}
         >
           <Field label="Your name" name="name" autoComplete="given-name" />

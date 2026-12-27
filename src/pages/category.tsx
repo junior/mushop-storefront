@@ -56,8 +56,10 @@ const sorts = new Map<string, { text: string; compare: Compare }>([
 function Filtered({ products }: { products: api.Product[] }) {
   const [filter, setFilter] = useState(new URLSearchParams(location.search));
   const [open, setOpen] = useState(false);
+  const [cleared, setCleared] = useState(0);
   const [categories, brands] = [filter.getAll('only'), filter.getAll('brand')];
-  const [from, to, sort] = ['from', 'to', 'sort'].map((name) => filter.get(name) ?? '') as [string, string, string];
+  const read = (name: string) => filter.get(name)?.trim() ?? '';
+  const [from, to, sort] = [read('from'), read('to'), read('sort')];
 
   function change(changes: Record<string, string[]>) {
     const next = new URLSearchParams(filter);
@@ -78,7 +80,7 @@ function Filtered({ products }: { products: api.Product[] }) {
     .filter((product) => !categories.length || product.categories.some((name) => categories.includes(name)))
     .filter((product) => !brands.length || brands.includes(product.brand))
     .filter((product) => product.price >= (api.cents(Number(from)) || 0))
-    .filter((product) => product.price <= (api.cents(Number(to)) || Number.POSITIVE_INFINITY))
+    .filter((product) => !to || !(product.price > api.cents(Number(to)))) // what is no number limits nothing
     .sort(sorts.get(sort)?.compare);
 
   return (
@@ -115,7 +117,8 @@ function Filtered({ products }: { products: api.Product[] }) {
             chosen={brands}
             choose={(brand) => change({ brand })}
           />
-          <div className="pair">
+          {/* Firefox takes any words in these fields, and tells nobody of them. Only new fields are surely empty. */}
+          <div className="pair" key={cleared}>
             <Field
               label="Price from"
               type="number"
@@ -135,7 +138,13 @@ function Filtered({ products }: { products: api.Product[] }) {
               onChange={(event) => change({ to: [event.target.value] })}
             />
           </div>
-          <button type="button" onClick={() => change({ only: [], brand: [], from: [], to: [], sort: [] })}>
+          <button
+            type="button"
+            onClick={() => {
+              change({ only: [], brand: [], from: [], to: [], sort: [] });
+              setCleared(cleared + 1);
+            }}
+          >
             Clear the filter
           </button>
         </form>
