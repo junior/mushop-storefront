@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import * as api from '../api.ts';
-import { toDepartments } from '../departments.ts';
-import { address, count, Field, Form, Main, Missing, Products } from '../parts.tsx';
+import { count, Departments, Field, Form, Main, Missing, Products } from '../parts.tsx';
 import { useLoad } from '../shop.tsx';
 
 export function Home() {
@@ -14,9 +13,12 @@ export function Home() {
           <p className="lead">
             Food, feeders, brushes and clean corners for cats with opinions. The box it comes in is free.
           </p>
-          <p>
-            <a className="button" href="/catalog.html">
+          <p className="buttons">
+            <a className="button main" href="/catalog.html">
               See the catalog
+            </a>
+            <a className="button" href="/about.html">
+              How the shop is built
             </a>
           </p>
         </div>
@@ -33,23 +35,7 @@ function Shelves({ products }: { products: api.Product[] }) {
     <>
       <section>
         <h2>Departments</h2>
-        <ul className="departments">
-          {toDepartments(products).map(({ name, products, categories }) => (
-            <li key={name} className="card">
-              <img src={products[0]?.pictures[0]} alt="" width="240" height="240" />
-              <h3>
-                <a href={address('category', 'category', name)}>{name}</a>
-              </h3>
-              <ul>
-                {categories.map(({ name }) => (
-                  <li key={name}>
-                    <a href={address('subcategory', 'category', name)}>{name}</a>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
+        <Departments products={products} heading="h3" />
       </section>
       <section>
         <h2>Good to start with</h2>

@@ -232,7 +232,7 @@ test.describe('the chat', () => {
       await expect(main(page)).toContainText('This tab also keeps your talk with the helper, until you sign out');
     });
 
-  test('is the last thing on the page, and a link at its top leads there', async ({ page }) => {
+  test('is the last thing on the page, and a link at its top leads there', async ({ page, tab }) => {
     await settings(page, { chat: 'rules' });
     await page.setViewportSize(large);
     await page.goto('/about.html');
@@ -240,7 +240,7 @@ test.describe('the chat', () => {
     await expect(page.locator('footer ~ *')).toHaveCount(1);
     await expect(page.getByRole('complementary', { name: 'Helper' })).toHaveCount(1);
     const link = page.getByRole('link', { name: 'Skip to the helper' });
-    for (const key of ['Tab', 'Tab']) await page.keyboard.press(key);
+    for (const key of [tab, tab]) await page.keyboard.press(key);
     await expect(link).toBeFocused();
     await expect(link).toBeInViewport();
     await page.keyboard.press('Enter');
@@ -253,7 +253,7 @@ test.describe('the chat', () => {
     await expect(page.locator('#ask')).toHaveCount(1);
     await page.goto('/contacts.html'); // The panel is open there from the start.
     await expect(panel(page)).toBeVisible();
-    for (const key of ['Tab', 'Tab', 'Enter']) await page.keyboard.press(key);
+    for (const key of [tab, tab, 'Enter']) await page.keyboard.press(key);
     await expect(field(page)).toBeFocused(); // and not a button that throws the talk away
   });
 
@@ -1934,7 +1934,7 @@ test.describe('the panel', () => {
     expect(await space()).toBeGreaterThan((height ?? 0) + 4); // so it does not touch the field
   });
 
-  for (const [at, list] of Object.entries({ '/': '.departments', '/catalog.html': '.catalog' }))
+  for (const [at, list] of Object.entries({ '/': '.departments', '/catalog.html': '.departments' }))
     test(`never leaves one department alone beside three on ${at}`, async ({ page }) => {
       const rows = () =>
         page.locator(list).evaluate((all) => {

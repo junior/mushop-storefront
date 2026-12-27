@@ -1,7 +1,7 @@
 // The pages that are only text.
 import type { ReactNode } from 'react';
 import { useWho } from '../helper.tsx';
-import { Nothing, Page } from '../parts.tsx';
+import { Facts, Next, Nothing, Page } from '../parts.tsx';
 
 const pagesOnGitHub = 'https://github.com/junior/mushop-storefront';
 const apiOnGitHub = 'https://github.com/junior/mushop-api';
@@ -78,10 +78,10 @@ export function Contact() {
           <h2>The program</h2>
           <p>This part is real. Did you find a mistake, or do you have an idea?</p>
           <p>
-            <a href={`${pagesOnGitHub}/issues`}>Write about the pages</a>
+            <Next href={`${pagesOnGitHub}/issues`}>Write about the pages</Next>
           </p>
           <p>
-            <a href={`${apiOnGitHub}/issues`}>Write about the API</a>
+            <Next href={`${apiOnGitHub}/issues`}>Write about the API</Next>
           </p>
         </section>
       </div>
@@ -89,23 +89,19 @@ export function Contact() {
   );
 }
 
-export function Delivery() {
-  return (
-    <Page title="Delivery">
-      <p className="lead">Nothing leaves this shop. You can still watch an order on its way.</p>
-      <dl className="parts">
-        <dt>What it costs</dt>
-        <dd>Shipping is $4.99 for every order, however many things are in it. From $10,000 it is free.</dd>
-        <dt>How long it takes</dt>
-        <dd>We pack for about ten seconds. Then your order says that it is on its way, and there it stays.</dd>
-        <dt>Where it goes</dt>
-        <dd>Nowhere. So please make up an address. Ours is made up as well.</dd>
-        <dt>Sending things back</dt>
-        <dd>Easy, because nothing came. Only the box would have been hard to get back from your cat.</dd>
-      </dl>
-    </Page>
-  );
-}
+const delivery = {
+  'What it costs': 'Shipping is $4.99 for every order, however many things are in it. From $10,000 it is free.',
+  'How long it takes': 'We pack for about ten seconds. Then your order says that it is on its way, and there it stays.',
+  'Where it goes': 'Nowhere. So please make up an address. Ours is made up as well.',
+  'Sending things back': 'Easy, because nothing came. Only the box would have been hard to get back from your cat.',
+};
+
+export const Delivery = () => (
+  <Page title="Delivery">
+    <p className="lead">Nothing leaves this shop. You can still watch an order on its way.</p>
+    <Facts facts={delivery} />
+  </Page>
+);
 
 /** `helper`: who answers in the chat, if there is one. */
 const questions = (helper?: string): Record<string, ReactNode> => ({

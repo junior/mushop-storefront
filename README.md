@@ -6,7 +6,7 @@ Products, carts, sign-in and orders come from an API under `/api`. The
 are a whole shop to try things with. The "Mu" is the Greek letter for "micro", as in microservices, and
 said aloud it is almost a "meow".
 
-![The front page of the shop, with a cat behind the counter](docs/shop.png)
+![The front page of the shop, with a cat behind the counter](docs/shop.jpg)
 
 It is a demo: nothing is paid and nothing is sent. Do not use a real password, card or address.
 
@@ -62,7 +62,7 @@ a shop.
 At the bottom right of every page is a chat with the helper of the shop. It finds products, which go into
 the cart with one click, and makes lists of them.
 
-![The helper beside a page of the shop, with two brushes that it has found](docs/helper.png)
+![The helper beside a page of the shop, with two brushes that it has found](docs/helper.jpg)
 
 The API says whether there is a helper and who answers. By itself, a few rules do. To put an AI agent of
 yours in their place, start the API with its address in `MUSHOP_HELPER`. `MUSHOP_HELPER=none` switches

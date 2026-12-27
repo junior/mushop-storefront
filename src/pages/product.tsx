@@ -73,7 +73,7 @@ function Details({ product }: { product: api.Product }) {
                 ),
             )}
           </dl>
-          <AddButton product={product} />
+          <AddButton product={product} large />
         </div>
       </div>
       <More product={product} />

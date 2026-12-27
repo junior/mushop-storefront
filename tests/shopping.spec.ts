@@ -261,7 +261,7 @@ test.describe('a list of products', () => {
         return document.elementFromPoint(x + width / 2, y + height / 2)?.tagName;
       });
     await page.goto('/subcategory.html?category=Brushes');
-    expect(await hit(add(page, 'Morning Purr Brush'))).toBe('LI');
+    expect(await hit(add(page, 'Morning Purr Brush'))).toBe('DIV');
     expect(await hit(link(page, 'Morning Purr Brush'))).toBe('H2');
     await page.goto('/reviews.html'); // its paws are made like the boxes of a filter
     expect(await hit(page.getByRole('radio', { name: '3' }))).toBe('FIELDSET');
@@ -1489,10 +1489,8 @@ test.describe('somebody new buys something', () => {
     return on.length - back.length;
   }
 
-  test('with the keyboard alone', async ({ page, browserName }) => {
+  test('with the keyboard alone', async ({ page, tab }) => {
     test.slow(); // it presses Tab some hundred times
-    // Safari on a Mac goes to links only with the Option key.
-    const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
 
     /** Presses Tab, or Shift and Tab to go back, until the focus is on this control. */
     async function tabTo(control: Locator) {

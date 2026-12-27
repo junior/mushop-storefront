@@ -23,7 +23,7 @@ export function Cart() {
           <h2>Total</h2>
           <Totals lines={cart.data} />
           <p>
-            <a className="button" href="/checkout.html">
+            <a className="button main" href="/checkout.html">
               Go to checkout
             </a>
           </p>

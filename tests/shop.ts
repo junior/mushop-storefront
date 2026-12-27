@@ -30,8 +30,12 @@ const calls = [
   'GET /orders/ID',
 ].map((c) => new RegExp(`^${c.replace('?', '\\?').replace('ID', '[^/?]+')}$`));
 
-/** In every test: no other calls, nothing from elsewhere, no error in a page, nothing that the browser had to block. */
-export const test = base.extend<{ watch: undefined }>({
+export const test = base.extend<{ tab: string; watch: undefined }>({
+  /** The key that goes on to the next link or field. Safari on a Mac goes to links only with the Option key. */
+  tab: async ({ browserName }, use) => {
+    await use(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+  },
+  /** In every test: no other calls, nothing from elsewhere, no error in a page, nothing that the browser had to block. */
   watch: [
     async ({ context, page, baseURL }, use) => {
       const wrong: string[] = [];
@@ -58,9 +62,9 @@ export const test = base.extend<{ watch: undefined }>({
 export { expect };
 
 /** Makes a customer with a name of their own, without the pages. */
-export async function customer(page: Page, more?: 'address and card') {
+export async function customer(page: Page, more?: 'address and card', firstName = 'Tom') {
   const username = `cat-${crypto.randomUUID()}`;
-  const who = { username, password: 'nine lives', firstName: 'Tom', lastName: 'Tabby', email: 'tom@example.com' };
+  const who = { username, password: 'nine lives', firstName, lastName: 'Tabby', email: 'tom@example.com' };
   await send(page, 'POST', '/register', who);
   if (more) {
     await send(page, 'POST', '/address', {

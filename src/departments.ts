@@ -1,9 +1,9 @@
 import type { Product } from './api.ts';
 
-/** The departments of the shop with their categories. The catalog only knows categories. */
+/** The departments of the shop with their categories, the most typical one first. The catalog only knows categories. */
 const plan: Record<string, string[]> = {
   Food: ['Dry Food', 'Wet Food', 'Food Pouches', 'Limited Diet'],
-  Feeders: ['Auto Feeders', 'Bowls', 'Placemats', 'Storage'],
+  Feeders: ['Bowls', 'Auto Feeders', 'Placemats', 'Storage'],
   Grooming: ['Brushes', 'Grooming Tools', 'Shampoos and Conditioners'],
   'Cat Litter': ['Litter Boxes', 'Litter Accessories', 'Cleaning Supplies', 'Deodorizers'],
 };

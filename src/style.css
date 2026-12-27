@@ -1,19 +1,30 @@
 /* The first color is for light screens, the second one for dark screens. The pages of the API have the same colors. */
 :root {
   color-scheme: light dark;
-  --page: light-dark(#fbf4ea, #16191e);
-  --card: light-dark(#ffffff, #20252d);
-  --well: light-dark(#f7f1e8, #181c22);
-  --line: light-dark(#e6d9c6, #3a424e);
-  --ink: light-dark(#23272f, #f2ede5);
-  --soft: light-dark(#5b616d, #b3bac5);
-  --main: light-dark(#1f5f7a, #8ecbe1);
-  --on-main: light-dark(#ffffff, #10222b);
-  --orange: light-dark(#a8480a, #f5a662);
-  --good: light-dark(#255f39, #a3dcb2);
-  --on-good: light-dark(#e1f2e6, #1d3727);
+  --page: light-dark(#fffcf7, #0f1a20);
+  --card: light-dark(#ffffff, #182830);
+  --well: light-dark(#f6f0e6, #13222a);
+  --line: light-dark(#ebe1d2, #29404b);
+  --edge: light-dark(#8a8172, #708995); /* of a field, which has to stand out */
+  --ink: light-dark(#1c2530, #f5f0e7);
+  --soft: light-dark(#5c6570, #a8b7bd);
+  --main: light-dark(#14566c, #8fd3e6);
+  --tint: light-dark(#e2eef1, #213d49); /* behind words in the main color */
+  --deep: light-dark(#14485a, #17414f); /* large, with white words on it */
+  --accent: light-dark(#ffad4f, #ffb35c); /* what most people do next */
+  --on-accent: #2b1703;
+  --orange: light-dark(#a8480a, #ffb35c);
+  --violet: light-dark(#6d3fc0, #c9a9ff);
+  --blue: light-dark(#1d6a99, #7cc4f0);
+  --pink: light-dark(#b23a5e, #ff9dba);
+  --yellow: light-dark(#86610a, #ffd166);
+  --lavender: light-dark(#4f5bc4, #aeb8ff);
+  --green: light-dark(#23714a, #7fdca6);
+  --good: light-dark(#1f6240, #a3dcb2);
+  --on-good: light-dark(#dff2e6, #1b3a2b);
   --bad: light-dark(#9a291d, #f8b2a8);
-  --on-bad: light-dark(#fce7e3, #46221d);
+  --on-bad: light-dark(#fce7e3, #47251f);
+  --shade: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.12)); /* over what is under the pointer */
   --round: 1.25rem;
   /* What gets the focus stays clear of the edge, and of the news and the button at the bottom. */
   scroll-padding-block: 1rem 7rem;
@@ -65,20 +76,28 @@ h1,
 h2,
 h3,
 .logo {
+  break-after: avoid; /* on paper */
   font-family: ui-rounded, system-ui, sans-serif;
   line-height: 1.2;
   outline: none;
   text-wrap: balance;
 }
 
+h1,
+h2,
+.logo {
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
 h1 {
-  font-size: clamp(1.8rem, 1.4rem + 2vw, 2.6rem);
+  font-size: clamp(1.9rem, 1.4rem + 2vw, 2.75rem);
   margin-bottom: 1.5rem;
 }
 
 h2 {
-  font-size: 1.4rem;
-  margin-bottom: 0.75rem;
+  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.65rem);
+  margin-bottom: 1rem;
 }
 
 h3 {
@@ -103,7 +122,6 @@ h3,
 li a,
 .check,
 .lines-text span:first-child,
-.mine a:first-child,
 .news p {
   overflow-wrap: anywhere;
 }
@@ -122,13 +140,45 @@ img {
 }
 
 a {
+  color: inherit;
+  text-decoration: underline 2px var(--orange);
+  text-underline-offset: 0.25em;
+}
+
+/* Only a link inside a sentence needs a line to be seen. */
+.next,
+.chips a,
+.piece a,
+nav a,
+:is(h2, h3) a {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline 2px var(--orange);
+  }
+}
+
+/* a link on a line of its own */
+.next {
+  align-items: center;
   color: var(--main);
-  text-underline-offset: 0.2em;
+  display: inline-flex;
+  font-weight: 650;
+  gap: 0.35rem;
+}
+
+.icon {
+  fill: none;
+  flex: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
 }
 
 section,
 .nothing {
-  margin-bottom: 2.5rem;
+  margin-bottom: 3.5rem;
 }
 
 /* Safari forgets about the second one after an arrow key. */
@@ -158,13 +208,51 @@ main > :last-child,
 
 .price {
   font-size: 1.15rem;
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .lead {
-  font-size: 1.15rem;
-  margin-bottom: 1.25rem;
-  max-width: 42rem;
+  color: var(--soft);
+  font-size: 1.2rem;
+  margin-bottom: 2rem;
+  max-width: 46rem;
+}
+
+/* The categories of a department. The whole of each is the link. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  & li {
+    align-items: center;
+    background: var(--tint);
+    border-radius: 99rem;
+    color: var(--main);
+    display: flex;
+    font-size: 0.9rem;
+    font-weight: 600;
+    gap: 0.4rem;
+    line-height: 1.3;
+    padding: 0.3rem 0.75rem;
+    position: relative;
+
+    &:hover {
+      box-shadow: inset 0 0 0 9rem var(--shade);
+    }
+  }
+
+  & a::after {
+    border: 1px solid transparent; /* for contrast themes, which show it */
+    border-radius: 99rem;
+    content: "";
+    inset: 0;
+    position: absolute;
+  }
+
+  & span {
+    font-weight: 400;
+  }
 }
 
 .good,
@@ -199,7 +287,7 @@ input,
 select,
 textarea {
   background: var(--card);
-  border: 1px solid var(--soft);
+  border: 1px solid var(--edge);
   border-radius: 0.75rem;
   color: inherit;
   font: inherit;
@@ -211,6 +299,11 @@ input,
 select,
 textarea {
   width: 100%;
+}
+
+::placeholder {
+  color: var(--soft);
+  opacity: 1; /* Older versions of Firefox make it paler. */
 }
 
 /* Safari makes its own choice lists small. This one has the same size as the other fields, and an arrow. */
@@ -230,36 +323,37 @@ select {
 
 button,
 .button {
+  background: var(--tint);
+  border: 1px solid transparent; /* for contrast themes, which show it */
   border-radius: 99rem;
+  color: var(--main);
   cursor: pointer;
-  font-weight: 600;
-}
-
-button.main,
-.button {
-  background: var(--main);
-  border: 1px solid var(--main);
-  color: var(--on-main);
+  font-weight: 650;
 }
 
 .button {
   display: inline-block;
-  padding: 0.55rem 0.9rem;
+  padding: 0.55rem 1.1rem;
   text-decoration: none;
+}
+
+.main {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 button:hover,
 .button:hover {
-  filter: brightness(1.12);
+  box-shadow: inset 0 0 0 9rem var(--shade);
 }
 
 button:disabled,
 button[aria-disabled="true"] {
   background: var(--well);
   border-color: var(--line);
+  box-shadow: none;
   color: var(--soft);
   cursor: default;
-  filter: none;
 }
 
 [type="checkbox"],
@@ -370,51 +464,81 @@ main:has(.waiting) ~ footer {
   color: var(--good);
   padding: 0.6rem 1rem;
   text-align: center;
-
-  & a {
-    color: inherit;
-  }
 }
 
 header {
   background: var(--card);
   border-bottom: 1px solid var(--line);
 
+  /* The name and the number come later. From 20rem on nothing else moves then: every part has its place without them. */
   & .wide {
     align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
+    display: grid;
+    gap: 0.5rem 1rem;
+    grid-template: "logo mine" "nav nav" "search search" / max-content minmax(0, 1fr);
     padding-block: 0.75rem;
-    /* On small screens the parts stand in another order, and the keyboard follows it where a browser can do that. */
-    reading-flow: flex-visual;
+    reading-flow: grid-rows; /* The keyboard follows the screen where a browser can do that. */
+
+    /* with very large letters */
+    @media (width < 20rem) {
+      grid-template: "logo" "mine" "nav" "search" / minmax(0, 1fr);
+    }
+
+    @media (width >= 36rem) {
+      grid-template: "logo mine" "nav search" / max-content minmax(0, 1fr);
+    }
+
+    @media (width >= 60rem) {
+      grid-template: "logo nav search mine" / max-content max-content minmax(0, 24rem) minmax(17rem, 1fr);
+    }
+  }
+
+  & nav {
+    grid-area: nav;
+
+    /* below the logo, with the words at the same edge */
+    @media (width < 60rem) {
+      margin-left: -0.85rem;
+    }
   }
 
   & a {
-    color: inherit;
+    align-items: center;
+    border-radius: 99rem;
+    display: flex;
     font-weight: 600;
+    gap: 0.45rem;
+    padding: 0.5rem 0.85rem;
     text-decoration: none;
 
-    &:hover,
-    &[aria-current] {
-      color: var(--main);
-      text-decoration: underline;
-      text-decoration-thickness: 2px;
+    &:not([aria-current], .logo):hover {
+      background: var(--well);
+      text-decoration: none;
     }
   }
 
   & search {
-    flex: 1 1 14rem;
-    max-width: 24rem;
+    grid-area: search;
 
     & form {
-      display: flex;
-      gap: 0.4rem;
+      position: relative;
     }
 
     & input {
+      background: var(--well);
       border-radius: 99rem;
-      min-width: 0;
+      padding-inline: 1.1rem 3rem;
+    }
+
+    & button {
+      background: none;
+      color: var(--soft);
+      display: grid;
+      inset: 0 0 0 auto;
+      padding: 0;
+      place-content: center;
+      position: absolute;
+      width: 2.75rem;
     }
   }
 }
@@ -432,11 +556,12 @@ header {
   }
 }
 
-.logo {
-  align-items: center;
-  display: flex;
-  font-size: min(1.5rem, 5.5vw);
+header .logo {
+  font-size: min(1.6rem, 5.5vw);
   gap: 0.5rem;
+  grid-area: logo;
+  justify-self: start;
+  padding: 0;
 
   & b {
     color: var(--orange);
@@ -446,56 +571,85 @@ header {
 nav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.25rem;
+  gap: 0.25rem;
 
   & a {
     display: inline-block;
-    padding-block: 0.4rem;
+    font-weight: 600;
+    padding: 0.4rem 0.85rem;
 
-    &[aria-current] {
-      font-weight: 600;
-      text-decoration-thickness: 2px;
+    /* The first one is close to the edge of a small window. */
+    &:focus-visible {
+      outline-offset: -1px;
+    }
+  }
+
+  & [aria-current] {
+    background: var(--tint);
+    border-radius: 99rem;
+    color: var(--main);
+
+    /* The contrast themes of Windows show no color behind it. */
+    @media (forced-colors: active) {
+      text-decoration: underline 2px;
     }
   }
 }
 
-/* The free room of the header is in front of it, so nothing else moves when the name and the number come. */
 .mine {
   align-items: center;
   display: flex;
-  gap: 1.25rem;
-  margin-left: auto;
-}
+  grid-area: mine;
+  justify-content: end;
+  margin-right: -0.5rem; /* room for a longer name */
+  min-width: 0;
 
-.cart {
-  align-items: center;
-  display: flex;
-  gap: 0.4rem;
+  & a {
+    flex: none;
+  }
 
-  & span {
-    background: var(--orange);
-    border-radius: 99rem;
-    color: var(--card);
-    font-size: 0.85rem;
-    min-width: 1.6rem;
-    padding: 0.1rem 0.45rem;
-    text-align: center;
+  & .who {
+    flex: initial;
+    min-width: 0;
+
+    & span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  @media (width < 36rem) {
+    & a {
+      padding-inline: 0.5rem;
+    }
+
+    & a:not(.cart) .icon {
+      display: none;
+    }
+  }
+
+  @media (width < 24rem) {
+    & .icon {
+      display: none;
+    }
+  }
+
+  @media (width < 20rem) {
+    flex-wrap: wrap;
+    justify-content: start;
+    margin-left: -0.5rem;
   }
 }
 
-@media (width < 60rem) {
-  header search {
-    flex-basis: 100%;
-    max-width: none;
-    order: 2;
-  }
-}
-
-@media (width < 36rem) {
-  header nav {
-    order: 1;
-    width: 100%;
-  }
+.cart span {
+  background: var(--accent);
+  border-radius: 99rem;
+  color: var(--on-accent);
+  font-size: 0.85rem;
+  min-width: 1.6rem;
+  padding: 0.1rem 0.45rem;
+  text-align: center;
 }
 
 .news {
@@ -511,6 +665,7 @@ nav ul {
   & p {
     background: var(--ink);
     border-radius: var(--round);
+    box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.25);
     color: var(--page);
     margin: 0;
     padding: 0.75rem 1.25rem;
@@ -518,7 +673,6 @@ nav ul {
   }
 
   & a {
-    color: inherit;
     font-weight: 600;
     outline-color: currentcolor;
     white-space: nowrap;
@@ -544,7 +698,11 @@ button,
 footer {
   background: var(--well);
   border-top: 1px solid var(--line);
-  padding-block: 1.5rem 5rem; /* room for the news */
+  padding-block: 2rem 5rem; /* room for the news */
+
+  & nav {
+    margin-inline: -0.85rem;
+  }
 
   & p {
     margin: 0.75rem 0 0;
@@ -576,7 +734,11 @@ footer {
 
   & > button {
     align-items: center;
+    background: var(--deep);
+    border-color: var(--line);
     border-radius: 1.5rem 1.5rem 0.3rem; /* like the bubble of somebody who speaks */
+    box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.25);
+    color: #ffffff;
     display: flex;
     gap: 0.5rem;
     padding: 0.35rem 1.1rem 0.35rem 0.6rem;
@@ -688,10 +850,10 @@ dialog {
   }
 
   & h3 {
-    background: var(--main);
+    background: var(--deep);
     border: 1px solid transparent; /* for contrast themes, which show it */
     border-radius: var(--round) var(--round) 0.3rem;
-    color: var(--on-main);
+    color: #ffffff;
     font: inherit;
     margin: 0 0 0.75rem auto;
     max-width: 85%;
@@ -825,13 +987,38 @@ If this were padding, WebKit would leave what is in the page as wide as it was w
 
 .hello {
   align-items: center;
+  background: var(--deep);
+  border-radius: 2rem;
+  color: #ffffff;
   display: grid;
-  gap: 1rem 2rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: 1.5rem 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+
+  /* Paper gets no colored ground, and white words would be lost on it. */
+  @media print {
+    background: none;
+    color: var(--ink);
+    padding: 0;
+  }
 
   & h1 {
-    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.2rem);
+    font-size: clamp(2.1rem, 1.4rem + 2.9vw, 3.5rem);
+    line-height: 1.08;
     margin-bottom: 1rem;
+  }
+
+  & .lead {
+    color: inherit;
+  }
+
+  & a {
+    outline-color: #ffffff;
+  }
+
+  & .button:not(.main) {
+    background: rgb(255 255 255 / 0.15);
+    color: inherit;
   }
 }
 
@@ -842,7 +1029,27 @@ If this were padding, WebKit would leave what is in the page as wide as it was w
   padding: 1.5rem;
 
   & form {
-    max-width: 28rem;
+    max-width: 34rem;
+
+    /* The button stands beside the only field, and what went wrong below both. */
+    @media (width >= 30rem) {
+      align-items: end;
+      display: grid;
+      gap: 0 0.6rem;
+      grid-template-columns: 1fr auto;
+
+      & .field {
+        margin: 0;
+      }
+
+      & > div {
+        grid-area: 2 / 1 / auto / -1;
+
+        & p {
+          margin: 0.75rem 0 0;
+        }
+      }
+    }
   }
 
   & form + p:not(:empty) {
@@ -851,8 +1058,7 @@ If this were padding, WebKit would leave what is in the page as wide as it was w
 }
 
 .products,
-.departments,
-.catalog {
+.departments {
   display: grid;
   gap: 1rem;
   grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
@@ -860,8 +1066,7 @@ If this were padding, WebKit would leave what is in the page as wide as it was w
 }
 
 /* There are four departments, so never three and one: without the room for four, one takes half of it. */
-.departments,
-.catalog {
+.departments {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(15rem, (63rem - 100%) * 9999, 50% - 0.5rem)), 1fr));
 }
 
@@ -871,7 +1076,6 @@ If this were padding, WebKit would leave what is in the page as wide as it was w
     grid-template-columns: repeat(auto-fill, minmax(max(9rem, 34%), 1fr));
   }
 
-  .products > li,
   .lines > li {
     padding: 0.75rem;
   }
@@ -889,100 +1093,115 @@ If this were padding, WebKit would leave what is in the page as wide as it was w
 }
 
 /* The pictures of products can have any shape. Their places are square. */
-:is(.products, .departments, .catalog, .details, .lines, .piece) img {
+:is(.products, .details, .lines, .piece) img {
   aspect-ratio: 1;
   background: var(--well);
   border-radius: 0.75rem;
   object-fit: contain;
 }
 
-.products > li {
+/* A tile with a picture up to its edges. All of it is the link. */
+.products > li,
+.departments > li {
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  padding: 0 0 1.1rem;
   position: relative;
 
-  & img {
-    margin-bottom: 0.9rem;
+  &:hover {
+    border-color: var(--main);
+  }
+
+  & > img {
+    border-radius: 0;
+    margin-bottom: 1rem;
     width: 100%;
   }
 
-  & h2,
-  & h3 {
-    font-size: 1.05rem;
-    margin-bottom: 0.2rem;
+  & > :not(img) {
+    margin-inline: 1.1rem;
   }
 
-  & a {
-    color: inherit;
-    text-decoration: none;
+  & > :is(h2, h3) {
+    font-size: 1.1rem;
+    margin-bottom: 0.15rem;
 
-    &:hover {
-      text-decoration: underline;
-    }
-
-    /* the whole card is the link */
-    &::after {
+    & a::after {
       content: "";
       inset: 0;
       position: absolute;
     }
   }
 
-  & p {
-    margin-bottom: 0.4rem;
-  }
-
-  & button {
-    margin-top: auto;
+  /* what stands over that link */
+  & button,
+  & .chips li {
     position: relative;
     z-index: 1;
   }
 }
 
-.departments > li {
-  column-gap: 1rem;
-  display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+.products > li {
+  & > div {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: space-between;
+    margin-top: auto;
 
-  & img {
-    grid-row: 1 / 3;
-  }
-
-  /* Small links need some room around them, for fingers. */
-  & h3 {
-    margin-bottom: 0.2rem;
-  }
-
-  & li {
-    line-height: 1.3;
-    padding-block: 0.2rem;
+    & p {
+      flex: 1 1 4.5rem; /* so that all prices stand above their buttons, or none of them */
+      margin: 0;
+    }
   }
 }
 
-.catalog {
-  & section {
-    margin: 0;
+.departments > li {
+  & > img {
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
   }
 
-  & img {
-    margin-bottom: 0.9rem;
-    max-width: min(12rem, 60%);
+  & > :is(h2, h3) {
+    font-size: 1.35rem;
   }
 
-  & h2 {
-    margin-bottom: 0;
-  }
+  /* The picture stands beside the words, so that a phone shows more than one of them. */
+  @media (width < 36rem) {
+    column-gap: 1.1rem;
+    display: grid;
+    grid-template-columns: min(7rem, 30%) minmax(0, 1fr);
+    padding: 0;
 
-  & li {
-    display: flex;
-    justify-content: space-between;
-    padding-block: 0.25rem;
+    & > img {
+      aspect-ratio: auto;
+      grid-row: 1 / 4;
+      height: 100%;
+      margin: 0;
+    }
 
-    & span {
-      color: var(--soft);
+    & > :not(img) {
+      margin-inline: 0 1rem;
+    }
+
+    & > :is(h2, h3) {
+      margin-top: 0.9rem;
+    }
+
+    & > ul {
+      padding-bottom: 1rem;
     }
   }
+}
+
+/* A button with a sign in it. */
+button:has(> .icon) {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.35rem;
+  justify-content: center;
 }
 
 .filtered > :first-child > button {
@@ -1055,6 +1274,10 @@ If this were padding, WebKit would leave what is in the page as wide as it was w
     width: 100%;
   }
 
+  & > :first-child > img {
+    border-radius: var(--round);
+  }
+
   & ul {
     display: flex;
     flex-wrap: wrap;
@@ -1073,7 +1296,12 @@ If this were padding, WebKit would leave what is in the page as wide as it was w
   }
 
   & .price {
-    font-size: 1.6rem;
+    font-size: 2rem;
+  }
+
+  & .main {
+    font-size: 1.1rem;
+    padding: 0.75rem 1.6rem;
   }
 }
 
@@ -1140,9 +1368,8 @@ dd {
   }
 
   & > li > button {
-    border: 0;
-    padding-inline: 0;
-    text-decoration: underline;
+    background: none;
+    padding-inline: 0.75rem;
   }
 }
 
@@ -1287,6 +1514,17 @@ dd {
   gap: 0.5rem 2rem;
   justify-content: space-between;
   margin-bottom: 1.5rem;
+
+  & form {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  & p {
+    margin: 0;
+  }
 }
 
 .nothing {
@@ -1300,6 +1538,57 @@ dd {
     margin: 0.3rem;
   }
 }
+
+form.card,
+main > section.card {
+  max-width: 44rem;
+}
+
+.facts {
+  max-width: 56rem;
+
+  & div {
+    border-top: 1px solid var(--line);
+    break-inside: avoid; /* on paper */
+    padding-block: 0.8rem;
+
+    @media (width >= 36rem) {
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: 9rem 1fr;
+    }
+  }
+
+  & dd {
+    margin: 0;
+  }
+}
+
+.questions {
+  max-width: 44rem;
+
+  & details {
+    margin-bottom: 0.75rem;
+  }
+
+  & summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  & p {
+    margin: 0.75rem 0 0;
+  }
+}
+
+/* The paws of a review, from one to five */
+.paws {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+/* 6. How the shop is built */
 
 .drawing {
   display: grid;
@@ -1342,7 +1631,7 @@ dd {
 
   & .all {
     background: var(--main);
-    color: var(--on-main);
+    color: var(--page);
     grid-column: span 4;
   }
 
@@ -1362,32 +1651,10 @@ dd {
   }
 }
 
-form.card,
-main > section.card {
-  max-width: 44rem;
-}
-
 .parts {
   max-width: 44rem;
 
   & dd {
     margin-bottom: 1.25rem;
-  }
-}
-
-.questions {
-  max-width: 44rem;
-
-  & details {
-    margin-bottom: 0.75rem;
-  }
-
-  & summary {
-    cursor: pointer;
-    font-weight: 600;
-  }
-
-  & p {
-    margin: 0.75rem 0 0;
   }
 }
