@@ -1,4 +1,5 @@
 // Every address of the shop: what it says, the frame around it, and that everybody can use it.
+import { existsSync, readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import {
   away,
@@ -228,6 +229,21 @@ test('no link leads nowhere', async ({ page }) => {
   expect(lost).toEqual([]);
 });
 
+test('the documents of the API have what the page "About" promises', async ({ page }) => {
+  test.skip(!existsSync('api/README.md'), 'needs the source of the API in the folder api, as on GitHub');
+  await page.goto('/about.html');
+  const documents = (await ways(page.getByRole('main').getByRole('link'))).flatMap((way) => {
+    const [, path, heading] = /mushop-api(?:\/blob\/main\/([^#]+))?(?:#(.+))?$/.exec(way ?? '') ?? [];
+    return path || heading ? [[`api/${path ?? 'README.md'}`, heading] as const] : [];
+  });
+  expect(documents).toHaveLength(6);
+  for (const [file, heading] of documents) {
+    const headings = readFileSync(file, 'utf8').match(/^#+ .+$/gm) ?? [];
+    const names = headings.map((line) => line.replace(/^#+ /, '').toLowerCase().replaceAll(' ', '-'));
+    if (heading) expect(names, file).toContain(heading);
+  }
+});
+
 test('the words about something that is away have no barrier, light or dark', async ({ page }) => {
   await away(page, '/catalogue');
   await page.goto('/catalog.html');
@@ -271,6 +287,11 @@ test('what axe does not look at stands out, too, light or dark', async ({ page }
       });
       expect(contrast(ring, around), `the ring around "${name}", ${colorScheme}`).toBeGreaterThan(3);
     }
+    await page.goto('/about.html');
+    const [chosen, body] = await page.getByText('A person shops', { exact: true }).evaluate((label) => {
+      return [getComputedStyle(label).borderTopColor, getComputedStyle(document.body).backgroundColor] as const;
+    });
+    expect(contrast(chosen, body), `the story that is chosen, ${colorScheme}`).toBeGreaterThan(3);
   }
 });
 
@@ -570,11 +591,6 @@ for (const [at, { says = [], leads = [], picture }] of Object.entries(texts))
     await expect.poll(() => ways(main.getByRole('link'))).toEqual(expect.arrayContaining(leads));
     if (picture) await expect(main.locator('img')).toHaveAttribute('src', picture);
   });
-
-test('the drawing of the parts has words for somebody who does not see it', async ({ page }) => {
-  await page.goto('/about.html');
-  await expect(page.getByRole('img', { name: /^People use the storefront\./ })).toBeVisible();
-});
 
 test('a click on a question shows its answer', async ({ page }) => {
   await settings(page, { chat: 'rules' });

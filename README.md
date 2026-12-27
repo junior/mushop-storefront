@@ -10,6 +10,13 @@ said aloud it is almost a "meow".
 
 It is a demo: nothing is paid and nothing is sent. Do not use a real password, card or address.
 
+## See how it is built
+
+The page "About" follows a request through the shop: from a person or an AI assistant to the API, and from
+there to the pages, the four services and the AI agent in the chat.
+
+![A drawing: people and AI assistants come to one door, the API. Behind it are the storefront, the services for catalog, cart, customer and order, and an AI agent](docs/about.jpg)
+
 ## Start it
 
 You need Node.js 24 or newer for the pages and Go 1.27 or newer for the API. In one terminal, the API:
@@ -117,6 +124,7 @@ npm test -- --project chromium
 | [src/shop.tsx](src/shop.tsx) | what all parts of a page share: cart, customer, news |
 | [src/helper.tsx](src/helper.tsx) | the chat with the helper |
 | [src/talk.ts](src/talk.ts) | how its answers are read, in the form of [AG-UI](https://docs.ag-ui.com) |
+| [src/drawing.tsx](src/drawing.tsx) | the drawing on the page "About": every part, and the ways between them |
 | [src/style.css](src/style.css) | all colors and layouts, for light and dark screens |
 | [server](server) | the web server in the image |
 | [tests](tests) | the tests |

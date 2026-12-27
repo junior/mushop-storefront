@@ -1590,71 +1590,375 @@ main > section.card {
 
 /* 6. How the shop is built */
 
-.drawing {
-  display: grid;
-  gap: 1.5rem 0.75rem;
-  grid-template-columns: repeat(4, 1fr);
-  margin-block: 2rem;
-  max-width: 44rem;
-  text-align: center;
+.map {
+  container-type: inline-size;
 
-  & span {
-    align-content: center;
-    background: var(--card);
-    border: 2px solid var(--main);
-    border-radius: 0.75rem;
-    font-size: clamp(0.8rem, 0.6rem + 1vw, 1rem);
-    font-weight: 600;
-    padding: 0.75rem 0.25rem;
+  /* Looks like buttons, and works with the arrow keys. */
+  & fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  & label {
+    background: var(--tint);
+    border: 1px solid transparent; /* for contrast themes, which show it */
+    border-radius: 99rem;
+    color: var(--main);
+    cursor: pointer;
+    font-weight: 650;
+    padding: 0.55rem 1.1rem;
     position: relative;
 
-    /* the way to the box above */
-    &:not(.round, .all)::before,
-    &.down::after {
-      border-left: 2px solid var(--main);
-      bottom: calc(100% + 2px);
-      content: "";
-      height: 1.5rem;
-      left: 50%;
-      position: absolute;
+    &:hover {
+      box-shadow: inset 0 0 0 9rem var(--shade);
     }
 
-    &.down::after {
-      bottom: calc(-1.5rem - 2px);
+    &:has(:checked) {
+      background: var(--accent);
+      border-color: var(--orange);
+      color: var(--on-accent);
+
+      @media (forced-colors: active) {
+        outline: 3px solid;
+      }
+    }
+
+    /* Two of them have room beside each other on a phone. */
+    @container (width < 30rem) {
+      margin-right: -0.1rem;
+      padding-inline: 0.75rem;
     }
   }
 
-  & .half {
-    grid-column: span 2;
-    margin-inline: 12%;
-  }
-
-  & .all {
-    background: var(--main);
-    color: var(--page);
-    grid-column: span 4;
-  }
-
-  & .round {
-    border-color: var(--orange);
-    border-radius: 99rem;
-  }
-
-  & .line {
+  & input {
+    appearance: none;
     background: none;
     border: 0;
+    border-radius: 99rem;
+    cursor: pointer;
+    height: 100%;
+    inset: 0;
+    position: absolute;
+    width: 100%;
+  }
+}
 
-    &:not(.round, .all)::before {
-      bottom: -1.5rem;
-      height: calc(100% + 3rem);
+.steps {
+  display: grid;
+  margin-bottom: 1rem;
+
+  & ol {
+    counter-reset: step;
+    display: grid;
+    gap: 0.6rem 1.5rem;
+    grid-area: 1 / 1;
+  }
+
+  & .other {
+    visibility: hidden;
+  }
+
+  & li {
+    counter-increment: step;
+    padding-left: 2.2rem;
+    position: relative;
+
+    &::before {
+      background: var(--accent);
+      border-radius: 99rem;
+      color: var(--on-accent);
+      content: counter(step);
+      font-size: 0.85rem;
+      font-weight: 700;
+      height: 1.6rem;
+      left: 0;
+      line-height: 1.6rem;
+      position: absolute;
+      text-align: center;
+      width: 1.6rem;
     }
   }
 }
 
-.parts {
-  max-width: 44rem;
+.panel {
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  padding: clamp(0.5rem, 2.5cqi, 1.5rem);
+}
 
-  & dd {
-    margin-bottom: 1.25rem;
+.drawing {
+  & svg {
+    display: block;
+    font-size: 15px;
+    height: auto;
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  & rect,
+  & circle {
+    fill: var(--card);
+    stroke: var(--line);
+    stroke-width: 1.5;
+  }
+
+  & text {
+    fill: var(--ink);
+  }
+
+  & .name {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  & .small {
+    fill: var(--soft);
+    font-size: 13px;
+  }
+
+  & .services {
+    fill: none;
+    stroke-dasharray: 5 5;
+  }
+
+  & .way,
+  & .part path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
+  & .way {
+    stroke: var(--edge);
+
+    &.on,
+    &.away {
+      stroke: var(--orange);
+      stroke-width: 3.5;
+    }
+
+    &.away {
+      stroke: var(--bad);
+    }
+  }
+
+  & .away path:first-child {
+    stroke-dasharray: 2 8;
+  }
+
+  /* Four steps of 1.6 seconds. While it is the turn of its step, a point goes along its way. */
+  & .traveler {
+    animation: travel 6.4s linear infinite;
+    fill: var(--orange);
+    opacity: 0;
+    stroke: var(--well);
+  }
+
+  & .back {
+    --from: 100%;
+    --to: 0%;
+  }
+
+  & .part path {
+    stroke: var(--sign);
+  }
+
+  & .sign {
+    fill: color-mix(in srgb, var(--sign) 18%, var(--card));
+    stroke: none;
+  }
+
+  & .api {
+    & rect {
+      fill: var(--deep);
+      stroke: none;
+    }
+
+    & .door {
+      fill: rgb(255 255 255 / 0.12);
+    }
+
+    & text {
+      fill: #ffffff;
+    }
+
+    & .address {
+      font-family: ui-monospace, monospace;
+      font-size: 14px;
+      font-weight: 600;
+    }
+  }
+
+  & .label {
+    & rect {
+      stroke: var(--edge);
+    }
+
+    & text {
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    &.ai rect {
+      stroke: var(--violet);
+    }
+
+    &.ai text {
+      fill: var(--violet);
+    }
+  }
+
+  & .number {
+    & circle {
+      fill: var(--accent);
+      stroke: var(--well);
+    }
+
+    & text {
+      fill: var(--on-accent);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    &.away circle {
+      fill: var(--bad);
+    }
+
+    &.away text {
+      fill: var(--on-bad);
+    }
+  }
+}
+
+/* In a narrow place the parts stand one below the other, and the steps beside them if there is room. */
+.narrow-plan {
+  max-width: 27rem;
+
+  /* It has to fit on one page. */
+  @media print {
+    max-width: 20.5rem;
+  }
+}
+
+@keyframes travel {
+  from {
+    offset-distance: var(--from, 0%);
+    opacity: 1;
+  }
+
+  21% {
+    offset-distance: var(--to, 100%);
+    opacity: 1;
+  }
+
+  21.1%,
+  to {
+    offset-distance: var(--to, 100%);
+    opacity: 0;
+  }
+}
+
+.panel button {
+  margin-top: 0.75rem;
+}
+
+@container (width < 66rem) {
+  .drawing .wide-plan {
+    display: none;
+  }
+}
+
+@container (44rem <= width < 66rem) {
+  .follow {
+    align-items: start;
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: 1fr 26rem;
+  }
+}
+
+@container (width >= 66rem) {
+  .drawing .narrow-plan {
+    display: none;
+  }
+
+  .steps ol {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  .traveler,
+  .panel button {
+    display: none;
+  }
+}
+
+.orange {
+  --sign: var(--orange);
+}
+
+.violet {
+  --sign: var(--violet);
+}
+
+.blue {
+  --sign: var(--blue);
+}
+
+.pink {
+  --sign: var(--pink);
+}
+
+.yellow {
+  --sign: var(--yellow);
+}
+
+.lavender {
+  --sign: var(--lavender);
+}
+
+.green {
+  --sign: var(--green);
+}
+
+.part.away {
+  --sign: var(--bad);
+}
+
+.features {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+
+  & li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  & p {
+    margin: 0;
+  }
+
+  & p:last-child {
+    margin-top: auto;
+  }
+
+  & .sign {
+    background: color-mix(in srgb, var(--sign) 18%, var(--card));
+    border-radius: 0.75rem;
+    color: var(--sign);
+    margin-bottom: 0.25rem;
+    padding: 0.65rem;
+    width: fit-content;
+
+    & svg {
+      display: block;
+    }
   }
 }

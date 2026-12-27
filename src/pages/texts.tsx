@@ -2,60 +2,7 @@
 import type { ReactNode } from 'react';
 import { useWho } from '../helper.tsx';
 import { Facts, Next, Nothing, Page } from '../parts.tsx';
-
-const pagesOnGitHub = 'https://github.com/junior/mushop-storefront';
-const apiOnGitHub = 'https://github.com/junior/mushop-api';
-
-export function About() {
-  return (
-    <Page title="How the shop is built">
-      <p className="lead">
-        MuShop is a demo of a web shop that is made of small parts. Every part can be replaced, watched and broken on
-        its own, and that is what it is for. The "Mu" is the Greek letter for "micro", as in microservices. Say it
-        aloud, and it is almost a "meow". That is why the shop is for cats.
-      </p>
-      <div
-        className="drawing"
-        role="img"
-        aria-label="People use the storefront. The storefront, AI assistants and the helper use the API. The API uses four parts: catalog, cart, customer and order."
-      >
-        <span className="half round">People</span>
-        <span className="half round">AI assistants, helper</span>
-        <span className="half down">Storefront</span>
-        <span className="half line" />
-        <span className="all">API</span>
-        <span>Catalog</span>
-        <span>Cart</span>
-        <span>Customer</span>
-        <span>Order</span>
-      </div>
-      <dl className="parts">
-        <dt>Storefront</dt>
-        <dd>
-          The pages that you see. They are plain files, made with React and TypeScript, and they ask the API for
-          everything else. <a href={pagesOnGitHub}>Source of the storefront</a>
-        </dd>
-        <dt>API</dt>
-        <dd>
-          It knows the rules of the shop: what a cart may hold, what an order costs, who may see it.{' '}
-          <a href={apiOnGitHub}>Source of the API</a>
-        </dd>
-        <dt>Catalog, cart, customer, order</dt>
-        <dd>Each is either a sample inside the API or a service of its own. The pages do not notice the difference.</dd>
-        <dt>AI assistants</dt>
-        <dd>
-          They shop through the same API, without these pages. An assistant can find things and put them together, but
-          only a person can order.
-        </dd>
-        <dt>Helper</dt>
-        <dd>
-          The shop's own, at the bottom right of every page. A few rules answer there, or an AI agent that the shop is
-          connected to. A shop can also do without it.
-        </dd>
-      </dl>
-    </Page>
-  );
-}
+import { apiOnGitHub, pagesOnGitHub } from './about.tsx';
 
 export function Contact() {
   return (
