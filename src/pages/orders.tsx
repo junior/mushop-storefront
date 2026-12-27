@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import * as api from '../api.ts';
-import { address, count, ForCustomers, Missing, money, Nothing, Page, parameter, Totals } from '../parts.tsx';
+import { address, count, ForCustomers, Missing, money, Next, Nothing, Page, parameter, Totals } from '../parts.tsx';
 import { useLoad } from '../shop.tsx';
 import { AccountLinks, AddressText } from './account.tsx';
 import { LinesText } from './checkout.tsx';
@@ -94,7 +94,7 @@ function One({ onNumber }: { onNumber: (number: string) => void }) {
         </section>
       </div>
       <p>
-        <a href="/orders.html">All your orders</a>
+        <Next href="/orders.html">All your orders</Next>
       </p>
     </>
   );

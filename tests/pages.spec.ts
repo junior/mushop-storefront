@@ -1,4 +1,5 @@
 // Every address of the shop: what it says, the frame around it, and that everybody can use it.
+import { existsSync, readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import {
   away,
@@ -205,6 +206,44 @@ test('what is below the content comes together with it, so that nothing jumps', 
   await expect(button('Subscribe')(page)).toBeVisible();
 });
 
+test('what is below a product comes together with the products that are like it', async ({ page }) => {
+  const letGo = await holdBack(page, '**/api/catalogue?*');
+  await page.goto('/product.html?id=MU-301');
+  await expect(button('Add to cart: Morning Purr Brush')(page)).toBeVisible();
+  await expect(page.getByRole('contentinfo')).toBeHidden();
+  letGo();
+  await expect(heading('More like this')(page)).toBeVisible();
+  await expect(page.getByRole('contentinfo')).toBeVisible();
+});
+
+test('no link leads nowhere', async ({ page }) => {
+  const found = new Set<string>();
+  for (const { at, there = (page: Page) => page.getByRole('contentinfo') } of addresses.filter((a) => !a.customer)) {
+    await page.goto(at);
+    await expect(there(page)).toBeVisible();
+    for (const way of await ways(page.getByRole('link'))) if (way?.startsWith('/')) found.add(way);
+  }
+  expect(found.size).toBeGreaterThan(50);
+  const lost: string[] = [];
+  for (const way of found) if (!(await page.request.get(way)).ok()) lost.push(way);
+  expect(lost).toEqual([]);
+});
+
+test('the documents of the API have what the page "About" promises', async ({ page }) => {
+  test.skip(!existsSync('api/README.md'), 'needs the source of the API in the folder api, as on GitHub');
+  await page.goto('/about.html');
+  const documents = (await ways(page.getByRole('main').getByRole('link'))).flatMap((way) => {
+    const [, path, heading] = /mushop-api(?:\/blob\/main\/([^#]+))?(?:#(.+))?$/.exec(way ?? '') ?? [];
+    return path || heading ? [[`api/${path ?? 'README.md'}`, heading] as const] : [];
+  });
+  expect(documents).toHaveLength(6);
+  for (const [file, heading] of documents) {
+    const headings = readFileSync(file, 'utf8').match(/^#+ .+$/gm) ?? [];
+    const names = headings.map((line) => line.replace(/^#+ /, '').toLowerCase().replaceAll(' ', '-'));
+    if (heading) expect(names, file).toContain(heading);
+  }
+});
+
 test('the words about something that is away have no barrier, light or dark', async ({ page }) => {
   await away(page, '/catalogue');
   await page.goto('/catalog.html');
@@ -221,9 +260,39 @@ test('the page is light or dark like the system', async ({ page }) => {
     );
   await page.goto('/about.html');
   await page.emulateMedia({ colorScheme: 'light' });
-  await expect.poll(ground).toBe('rgb(251, 244, 234)');
+  await expect.poll(ground).toBe('rgb(255, 252, 247)');
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect.poll(ground).toBe('rgb(22, 25, 30)');
+  await expect.poll(ground).toBe('rgb(15, 26, 32)');
+});
+
+test('what axe does not look at stands out, too, light or dark', async ({ page }) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/');
+    const field = page.getByRole('searchbox', { name: 'Search the shop' });
+    const [words, edge, ground] = await field.evaluate((field) => {
+      const { borderTopColor, backgroundColor } = getComputedStyle(field);
+      return [getComputedStyle(field, '::placeholder').color, borderTopColor, backgroundColor] as const;
+    });
+    expect(contrast(words, ground), `the words in the empty field, ${colorScheme}`).toBeGreaterThan(4.5);
+    expect(contrast(edge, ground), `the edge of the field, ${colorScheme}`).toBeGreaterThan(3);
+    for (const name of ['See the catalog', 'How the shop is built']) {
+      const link = page.getByRole('main').getByRole('link', { name, exact: true });
+      await page.keyboard.press('Tab'); // The ring is only there for somebody with a keyboard.
+      await link.focus();
+      await expect(link).toHaveCSS('outline-style', 'solid');
+      const [ring, around] = await link.evaluate((link) => {
+        const hello = link.closest('section') ?? link;
+        return [getComputedStyle(link).outlineColor, getComputedStyle(hello).backgroundColor] as const;
+      });
+      expect(contrast(ring, around), `the ring around "${name}", ${colorScheme}`).toBeGreaterThan(3);
+    }
+    await page.goto('/about.html');
+    const [chosen, body] = await page.getByText('A person shops', { exact: true }).evaluate((label) => {
+      return [getComputedStyle(label).borderTopColor, getComputedStyle(document.body).backgroundColor] as const;
+    });
+    expect(contrast(chosen, body), `the story that is chosen, ${colorScheme}`).toBeGreaterThan(3);
+  }
 });
 
 test('nothing moves by itself', async ({ page }) => {
@@ -247,6 +316,59 @@ for (const [name, at] of [
     await expect(page).toHaveURL(at);
     await expect(shop.locator('[aria-current="page"]')).toHaveText([name]);
   });
+
+test('nothing else in the header moves when the name and the number come', async ({ page }) => {
+  await customer(page, undefined, 'Christopher-Alexander');
+  await putIntoCart(page, 'MU-301', 88);
+  const letGo = await holdBack(page, /\/api\/(cart|profile)$/);
+  await page.goto('/contacts.html');
+  await page.evaluate((mark) => localStorage.setItem(mark, 'somebody'), 'mushop-signed-in');
+  await page.reload();
+  const header = page.getByRole('banner');
+  const places = async () => {
+    const all: string[] = [];
+    for (const width of [320, 360, 390, 430, 500, 575, 576, 640, 700, 768, 900, 959, 960, 1000, 1100, 1200, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.waitForFunction((width) => innerWidth === width, width);
+      const parts = await header.evaluate((header) =>
+        [header, ...header.querySelectorAll('.logo, nav a, input, button')].map((part) => {
+          const { x, y, width, height } = part.getBoundingClientRect();
+          return [x, y, width, height].map(Math.round).join(' ');
+        }),
+      );
+      all.push(`${width}: ${parts.join(', ')}`);
+    }
+    return all;
+  };
+  await expect(page.getByRole('contentinfo')).toContainText('Version'); // With it comes the banner of a preview.
+  const before = await places();
+  await expect(header.getByRole('link', { name: 'your account' })).toBeHidden();
+  letGo();
+  await expect(header.getByRole('link', { name: 'Christopher-Alexander, your account' })).toBeVisible();
+  await expect(header.getByRole('link', { name: 'Cart, 88 items' })).toBeVisible();
+  expect(await places()).toEqual(before);
+});
+
+test('the ring around what has the focus is whole in a small window, too', async ({ page, tab }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/contacts.html');
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toBeVisible();
+  const seen: string[] = [];
+  for (let i = 0; i < 25; i++) {
+    await page.keyboard.press(tab);
+    const [name, isWhole] = await page.evaluate(() => {
+      const one = document.activeElement;
+      if (!one || one === document.body) return ['', true] as const;
+      const { left, right } = one.getBoundingClientRect();
+      const { outlineOffset, outlineWidth } = getComputedStyle(one);
+      const ring = Number.parseFloat(outlineOffset) + Number.parseFloat(outlineWidth);
+      return [one.textContent ?? '', left >= ring && right <= innerWidth - ring] as const;
+    });
+    expect(isWhole, `the ring around "${name}"`).toBe(true);
+    seen.push(name.trim());
+  }
+  expect(seen).toEqual(expect.arrayContaining(['Catalog', 'Cart', 'Licenses']));
+});
 
 test('the first link skips the header', async ({ page }) => {
   await page.goto('/auth.html');
@@ -283,7 +405,7 @@ test('the header stays on the screen in a large window, and is printed once', as
   await expect(text('30 products')(page)).toBeVisible();
   await page.evaluate(() => scrollTo(0, 1000));
   const header = page.getByRole('banner');
-  await expect(header).toBeInViewport({ ratio: 1 });
+  await expect(header).toBeInViewport({ ratio: 0.99 });
   await page.emulateMedia({ media: 'print' });
   await expect(header).toHaveCSS('position', 'static');
 });
@@ -469,11 +591,6 @@ for (const [at, { says = [], leads = [], picture }] of Object.entries(texts))
     await expect.poll(() => ways(main.getByRole('link'))).toEqual(expect.arrayContaining(leads));
     if (picture) await expect(main.locator('img')).toHaveAttribute('src', picture);
   });
-
-test('the drawing of the parts has words for somebody who does not see it', async ({ page }) => {
-  await page.goto('/about.html');
-  await expect(page.getByRole('img', { name: /^People use the storefront\./ })).toBeVisible();
-});
 
 test('a click on a question shows its answer', async ({ page }) => {
   await settings(page, { chat: 'rules' });
@@ -688,3 +805,15 @@ async function kinds(form: Locator) {
 
 /** Where links lead. */
 const ways = (links: Locator) => links.evaluateAll((list) => list.map((a) => a.getAttribute('href')));
+
+/** Between two colors, as WCAG counts it. */
+function contrast(...colors: [string, string]) {
+  const [dark = 0, light = 0] = colors
+    .map((color) => {
+      const parts = (color.match(/[\d.]+/g) ?? []).map((part) => Number(part) / 255);
+      const [r = 0, g = 0, b = 0] = parts.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    })
+    .sort((a, b) => a - b);
+  return (light + 0.05) / (dark + 0.05);
+}

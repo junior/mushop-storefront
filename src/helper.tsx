@@ -274,8 +274,9 @@ function Chat({ by }: { by: string }) {
   const panel = useRef<HTMLDialogElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const seen = useRef<Element>(undefined);
-  /** Which box these pages have scrolled last, and where to. */
-  const own = useRef<{ box?: Element; top?: number }>({});
+  const size = () => `${panel.current?.offsetWidth}x${panel.current?.offsetHeight}`;
+  /** Where these pages have scrolled to last, and how large the panel was then. */
+  const own = useRef<{ top?: number; size?: string }>({});
   const isHere = () => panel.current?.contains(document.activeElement);
 
   /** Whether somebody uses real keys. Those of a touch screen come over the talk when the field gets the focus. */
@@ -318,8 +319,8 @@ function Chat({ by }: { by: string }) {
   /** If somebody has scrolled, they read the first line that is in sight now. */
   function look() {
     const box = scrolls(panel.current?.querySelector('.talk'));
-    // A click beside the panel has closed it already. Or somebody turns a phone, and `stay` comes next.
-    if (!panel.current?.open || !box || box !== own.current.box) return;
+    // A click beside the panel has closed it already. Or it has another size now, and `stay` comes next.
+    if (!panel.current?.open || !box || size() !== own.current.size) return;
     if (box.scrollTop === own.current.top) return;
     own.current.top = undefined;
     const { top: from, bottom: to } = box.getBoundingClientRect();
@@ -341,7 +342,7 @@ function Chat({ by }: { by: string }) {
   /** In a low window the field is the end of all that scrolls. The keyboard of a phone can make such a window. */
   function toField(box: Element) {
     box.scrollTop = box.scrollHeight;
-    own.current = { box, top: box.scrollTop };
+    own.current = { top: box.scrollTop, size: size() };
   }
 
   // Words that come would push the field away from somebody who writes the next question there.
@@ -372,8 +373,16 @@ function Chat({ by }: { by: string }) {
     const isWriting = !place && !talk.growing && (talk.draft || (!last && keys.current));
     if (isLow && (isTyping() || isWriting)) return toField(box);
     if (line) box.scrollTop += top(line) - top(box) - below;
-    own.current = { box, top: box.scrollTop };
+    own.current = { top: box.scrollTop, size: size() };
   }
+
+  // "resize" of the window is no help here: Safari can send it before the panel has its new size.
+  const resized = useEffectEvent(() => stay(panel.current?.querySelector<HTMLElement>('.talk') ?? null, true));
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(() => resized());
+    if (panel.current) observer.observe(panel.current);
+    return () => observer.disconnect();
+  }, []);
 
   // The news takes room from the talk, and so does another window. Somebody with a keyboard has to see where they are.
   useLayoutEffect(() => {
@@ -460,7 +469,7 @@ interface PanelProps {
   talk: ReturnType<typeof useTalk>;
   beside: boolean;
   goOn: () => void;
-  stay: (list: HTMLElement | null, isResize?: boolean) => void;
+  stay: (list: HTMLElement | null) => void;
   hide: () => void;
 }
 
@@ -504,8 +513,6 @@ function Panel({ by, talk, beside, goOn, stay, hide }: PanelProps) {
   useLayoutEffect(() => {
     if (talk.place.current) stay(list.current);
   }, [!growing]);
-  // This comes before the browser says that it has scrolled, or that would count as reading on.
-  useWindow('resize', () => stay(list.current, true));
   // Safari can draw all this before it has the styles, and then nothing here has its size yet.
   useWindow('load', () => stay(list.current));
 

@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { getVersion } from './api.ts';
 import { Helper, useWho } from './helper.tsx';
+import { Icon } from './icons.tsx';
 import { count, Links, News, parameter, toSignIn } from './parts.tsx';
 import { useLoad, useShop } from './shop.tsx';
 
@@ -59,14 +60,23 @@ function Header() {
         <Links name="Shop" links={shop} />
         <search>
           <form action="/category.html">
-            <input type="search" name="search" aria-label="Search the shop" defaultValue={parameter('search')} />
-            <button type="submit">Search</button>
+            <input
+              type="search"
+              name="search"
+              aria-label="Search the shop"
+              placeholder="Search the shop"
+              defaultValue={parameter('search')}
+            />
+            <button type="submit" aria-label="Search">
+              <Icon name="search" />
+            </button>
           </form>
         </search>
         <div className="mine">
           {customer.data && (
-            <a href="/personal.html" aria-label={`${customer.data.firstName}, your account`}>
-              {customer.data.firstName}
+            <a href="/personal.html" className="who" aria-label={`${customer.data.firstName}, your account`}>
+              <Icon name="person" />
+              <span>{customer.data.firstName}</span>
             </a>
           )}
           {/* Neither of them as long as nobody knows. */}
@@ -77,10 +87,12 @@ function Header() {
                 event.currentTarget.href = toSignIn(); // The filter has changed the address since.
               }}
             >
+              <Icon name="person" />
               Sign in
             </a>
           )}
           <a href="/cart.html" className="cart" aria-label={`Cart${inCart}`}>
+            <Icon name="cart" />
             Cart {!!items && <span>{items}</span>}
           </a>
         </div>

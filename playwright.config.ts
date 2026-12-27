@@ -23,11 +23,11 @@ export default defineConfig({
     launchOptions: { firefoxUserPrefs: { 'browser.formfill.enable': false } },
   },
   projects: [
-    // What the image sends. "npm start" is another server, so these tests are not for it.
-    { name: 'server', testMatch: /(server|talk)\.spec\.ts/ },
+    // What needs no browser. The tests of the server are for the image: "npm start" is another one, with tests of its own.
+    { name: 'server', testMatch: /(server|start|talk)\.spec\.ts/ },
     ...Object.entries(browsers).map(([name, device]) => ({
       name,
-      testIgnore: /(server|talk)\.spec\.ts/,
+      testIgnore: /(server|start|talk)\.spec\.ts/,
       use: devices[device],
     })),
   ],

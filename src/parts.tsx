@@ -1,6 +1,8 @@
 // Small parts that many pages use.
 import { type ComponentProps, type ReactNode, type SubmitEvent, useEffect, useRef, useState } from 'react';
 import { type Customer, explain, type Line, type Product } from './api.ts';
+import { toDepartments } from './departments.ts';
+import { Icon } from './icons.tsx';
 import { calm, useShop, wait } from './shop.tsx';
 
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
@@ -79,6 +81,26 @@ export function Links({ name, links }: { name: string; links: Record<string, str
     </nav>
   );
 }
+
+/** A link on a line of its own. */
+export const Next = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a className="next" href={href}>
+    {children}
+    <Icon name="arrow" />
+  </a>
+);
+
+/** Some names, and what there is to say about each. */
+export const Facts = ({ facts }: { facts: Record<string, string> }) => (
+  <dl className="facts">
+    {Object.entries(facts).map(([name, text]) => (
+      <div key={name}>
+        <dt>{name}</dt>
+        <dd>{text}</dd>
+      </div>
+    ))}
+  </dl>
+);
 
 /** What just happened. */
 export function News() {
@@ -219,19 +241,20 @@ export function Field({ label, ...input }: { label: string } & ComponentProps<'i
   );
 }
 
-export function AddButton({ product }: { product: Product }) {
+export function AddButton({ product, large }: { product: Product; large?: boolean }) {
   const { add } = useShop();
   const text = product.stock ? 'Add to cart' : 'Sold out';
   return (
     <button
       type="button"
-      className="main"
+      className={large ? 'main' : undefined}
       aria-label={`${text}: ${product.title}`}
       disabled={!product.stock}
       onKeyDown={(event) => event.repeat && event.key === 'Enter' && event.preventDefault()} // or it adds many
       onClick={() => add(product)}
     >
-      {text}
+      {product.stock > 0 && <Icon name={large ? 'cart' : 'plus'} />}
+      {large || !product.stock ? text : 'Add'}
     </button>
   );
 }
@@ -248,14 +271,38 @@ export function Products({ products, heading: Heading }: { products: Product[]; 
               <a href={href}>{product.title}</a>
             </Heading>
             <p className="soft">{product.brand}</p>
-            <p className="price">{money(product.price)}</p>
-            <AddButton product={product} />
+            <div>
+              <p className="price">{money(product.price)}</p>
+              <AddButton product={product} />
+            </div>
           </li>
         );
       })}
     </ul>
   );
 }
+
+/** The departments with their categories. The picture is not of the first product, which the front page shows below. */
+export const Departments = ({ products, heading: Heading }: { products: Product[]; heading: 'h2' | 'h3' }) => (
+  <ul className="departments">
+    {toDepartments(products).map(({ name, products, categories }) => (
+      <li key={name} id={name.toLowerCase().split(' ').at(-1)} className="card">
+        <img src={categories[0]?.products.at(-1)?.pictures[0]} alt="" width="240" height="240" />
+        <Heading>
+          <a href={address('category', 'category', name)}>{name}</a>
+        </Heading>
+        <p className="soft">{count(products.length, 'product')}</p>
+        <ul className="chips">
+          {categories.map(({ name, products }) => (
+            <li key={name}>
+              <a href={address('subcategory', 'category', name)}>{name}</a> <span>{products.length}</span>
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ul>
+);
 
 /** Says that there is nothing, and where to go now. */
 export function Nothing({ picture = 'hiding', text, links = { 'See the catalog': '/catalog.html' } }: NothingProps) {
@@ -264,8 +311,8 @@ export function Nothing({ picture = 'hiding', text, links = { 'See the catalog':
       <img src={`/${picture}.svg`} alt="" width="320" height="240" />
       <p>{text}</p>
       <p>
-        {Object.entries(links).map(([text, href]) => (
-          <a key={href} className="button" href={href}>
+        {Object.entries(links).map(([text, href], i) => (
+          <a key={href} className={i ? 'button' : 'button main'} href={href}>
             {text}
           </a>
         ))}

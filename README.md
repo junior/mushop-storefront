@@ -6,9 +6,16 @@ Products, carts, sign-in and orders come from an API under `/api`. The
 are a whole shop to try things with. The "Mu" is the Greek letter for "micro", as in microservices, and
 said aloud it is almost a "meow".
 
-![The front page of the shop, with a cat behind the counter](docs/shop.png)
+![The front page of the shop, with a cat behind the counter](docs/shop.jpg)
 
 It is a demo: nothing is paid and nothing is sent. Do not use a real password, card or address.
+
+## See how it is built
+
+The page "About" follows a request through the shop: from a person or an AI assistant to the API, and from
+there to the pages, the four services and the AI agent in the chat.
+
+![A drawing: people and AI assistants come to one door, the API. Behind it are the storefront, the services for catalog, cart, customer and order, and an AI agent](docs/about.jpg)
 
 ## Start it
 
@@ -62,7 +69,7 @@ a shop.
 At the bottom right of every page is a chat with the helper of the shop. It finds products, which go into
 the cart with one click, and makes lists of them.
 
-![The helper beside a page of the shop, with two brushes that it has found](docs/helper.png)
+![The helper beside a page of the shop, with two brushes that it has found](docs/helper.jpg)
 
 The API says whether there is a helper and who answers. By itself, a few rules do. To put an AI agent of
 yours in their place, start the API with its address in `MUSHOP_HELPER`. `MUSHOP_HELPER=none` switches
@@ -80,13 +87,13 @@ The version stands at the bottom of every page and, for scripts, at `/config.jso
 rollout, a canary or a service mesh. A version with `beta` in it also shows a banner at the top:
 
 ```sh
-docker run --rm -p 8092:8080 -e VERSION=3.2.0-beta.1 mushop-storefront
+docker run --rm -p 8092:8080 -e VERSION=3.3.0-beta.1 mushop-storefront
 ```
 
 From 3.0.0 on, two versions can answer on one address, because the script and the style sheet have the
 same names in every version. A page can then get the script of one version and the style sheet of the
-other. So what is new can be missing or look wrong until all copies have the same version. Between 3.0.0
-and 3.1.0 that is the chat.
+other. So what is new can be missing or look wrong until all copies have the same version. Between 3.0 and
+3.1 that is the chat, and between 3.1 and 3.2 most of the look.
 
 ## Test it
 
@@ -102,8 +109,8 @@ npx playwright install --with-deps chromium
 npm test -- --project chromium
 ```
 
-`npm test` alone runs all of them, and those that need no browser: for the web server in the image and for
-the answers of the helper.
+`npm test` alone runs all of them, and those that need no browser: for the web server in the image, for
+`npm start` and for the answers of the helper.
 [ci.yml](.github/workflows/ci.yml) shows how to start the image and the API for that.
 
 ## Find your way
@@ -117,6 +124,7 @@ the answers of the helper.
 | [src/shop.tsx](src/shop.tsx) | what all parts of a page share: cart, customer, news |
 | [src/helper.tsx](src/helper.tsx) | the chat with the helper |
 | [src/talk.ts](src/talk.ts) | how its answers are read, in the form of [AG-UI](https://docs.ag-ui.com) |
+| [src/drawing.tsx](src/drawing.tsx) | the drawing on the page "About": every part, and the ways between them |
 | [src/style.css](src/style.css) | all colors and layouts, for light and dark screens |
 | [server](server) | the web server in the image |
 | [tests](tests) | the tests |

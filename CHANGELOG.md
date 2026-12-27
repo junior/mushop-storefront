@@ -1,5 +1,26 @@
 # Changelog
 
+## 3.2.0
+
+New:
+
+- A drawing on the page "About" has all parts of the shop, the ways between them and the languages spoken
+  there, with UCP, MCP and AG-UI among them. It follows a request in four stories: a person shops, an AI
+  assistant shops, the helper answers, and a service is away.
+
+Changed:
+
+- A new look, light and dark. Orange is for what most people do next.
+- The departments have large pictures, and their categories are small buttons now.
+- The button in the lists says "Add". Screen readers still say "Add to cart" and the name of the product.
+
+Fixed:
+
+- "Licenses" at the bottom of every page leads to the licenses with `npm start`, too.
+- The links at the bottom of a product come together with "More like this" now. Before, that list pushed
+  them away from the mouse.
+- In WebKit the chat stays at its line when the window changes, even if something moves on the page.
+
 ## 3.1.1
 
 Fixed:

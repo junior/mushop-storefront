@@ -1,61 +1,8 @@
 // The pages that are only text.
 import type { ReactNode } from 'react';
 import { useWho } from '../helper.tsx';
-import { Nothing, Page } from '../parts.tsx';
-
-const pagesOnGitHub = 'https://github.com/junior/mushop-storefront';
-const apiOnGitHub = 'https://github.com/junior/mushop-api';
-
-export function About() {
-  return (
-    <Page title="How the shop is built">
-      <p className="lead">
-        MuShop is a demo of a web shop that is made of small parts. Every part can be replaced, watched and broken on
-        its own, and that is what it is for. The "Mu" is the Greek letter for "micro", as in microservices. Say it
-        aloud, and it is almost a "meow". That is why the shop is for cats.
-      </p>
-      <div
-        className="drawing"
-        role="img"
-        aria-label="People use the storefront. The storefront, AI assistants and the helper use the API. The API uses four parts: catalog, cart, customer and order."
-      >
-        <span className="half round">People</span>
-        <span className="half round">AI assistants, helper</span>
-        <span className="half down">Storefront</span>
-        <span className="half line" />
-        <span className="all">API</span>
-        <span>Catalog</span>
-        <span>Cart</span>
-        <span>Customer</span>
-        <span>Order</span>
-      </div>
-      <dl className="parts">
-        <dt>Storefront</dt>
-        <dd>
-          The pages that you see. They are plain files, made with React and TypeScript, and they ask the API for
-          everything else. <a href={pagesOnGitHub}>Source of the storefront</a>
-        </dd>
-        <dt>API</dt>
-        <dd>
-          It knows the rules of the shop: what a cart may hold, what an order costs, who may see it.{' '}
-          <a href={apiOnGitHub}>Source of the API</a>
-        </dd>
-        <dt>Catalog, cart, customer, order</dt>
-        <dd>Each is either a sample inside the API or a service of its own. The pages do not notice the difference.</dd>
-        <dt>AI assistants</dt>
-        <dd>
-          They shop through the same API, without these pages. An assistant can find things and put them together, but
-          only a person can order.
-        </dd>
-        <dt>Helper</dt>
-        <dd>
-          The shop's own, at the bottom right of every page. A few rules answer there, or an AI agent that the shop is
-          connected to. A shop can also do without it.
-        </dd>
-      </dl>
-    </Page>
-  );
-}
+import { Facts, Next, Nothing, Page } from '../parts.tsx';
+import { apiOnGitHub, pagesOnGitHub } from './about.tsx';
 
 export function Contact() {
   return (
@@ -78,10 +25,10 @@ export function Contact() {
           <h2>The program</h2>
           <p>This part is real. Did you find a mistake, or do you have an idea?</p>
           <p>
-            <a href={`${pagesOnGitHub}/issues`}>Write about the pages</a>
+            <Next href={`${pagesOnGitHub}/issues`}>Write about the pages</Next>
           </p>
           <p>
-            <a href={`${apiOnGitHub}/issues`}>Write about the API</a>
+            <Next href={`${apiOnGitHub}/issues`}>Write about the API</Next>
           </p>
         </section>
       </div>
@@ -89,23 +36,19 @@ export function Contact() {
   );
 }
 
-export function Delivery() {
-  return (
-    <Page title="Delivery">
-      <p className="lead">Nothing leaves this shop. You can still watch an order on its way.</p>
-      <dl className="parts">
-        <dt>What it costs</dt>
-        <dd>Shipping is $4.99 for every order, however many things are in it. From $10,000 it is free.</dd>
-        <dt>How long it takes</dt>
-        <dd>We pack for about ten seconds. Then your order says that it is on its way, and there it stays.</dd>
-        <dt>Where it goes</dt>
-        <dd>Nowhere. So please make up an address. Ours is made up as well.</dd>
-        <dt>Sending things back</dt>
-        <dd>Easy, because nothing came. Only the box would have been hard to get back from your cat.</dd>
-      </dl>
-    </Page>
-  );
-}
+const delivery = {
+  'What it costs': 'Shipping is $4.99 for every order, however many things are in it. From $10,000 it is free.',
+  'How long it takes': 'We pack for about ten seconds. Then your order says that it is on its way, and there it stays.',
+  'Where it goes': 'Nowhere. So please make up an address. Ours is made up as well.',
+  'Sending things back': 'Easy, because nothing came. Only the box would have been hard to get back from your cat.',
+};
+
+export const Delivery = () => (
+  <Page title="Delivery">
+    <p className="lead">Nothing leaves this shop. You can still watch an order on its way.</p>
+    <Facts facts={delivery} />
+  </Page>
+);
 
 /** `helper`: who answers in the chat, if there is one. */
 const questions = (helper?: string): Record<string, ReactNode> => ({

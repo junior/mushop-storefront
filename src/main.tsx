@@ -1,6 +1,7 @@
 import { type ComponentType, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Frame } from './frame.tsx';
+import { About } from './pages/about.tsx';
 import { Account } from './pages/account.tsx';
 import { Cart } from './pages/cart.tsx';
 import { Catalog } from './pages/catalog.tsx';
@@ -11,7 +12,7 @@ import { Orders } from './pages/orders.tsx';
 import { ProductPage } from './pages/product.tsx';
 import { Reviews } from './pages/reviews.tsx';
 import { SignIn } from './pages/sign-in.tsx';
-import { About, Contact, Delivery, NotFound, Questions, Trouble } from './pages/texts.tsx';
+import { Contact, Delivery, NotFound, Questions, Trouble } from './pages/texts.tsx';
 import { Shop } from './shop.tsx';
 import type { PageName } from './titles.ts';
 
