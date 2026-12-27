@@ -48,9 +48,10 @@ Firefox for that, because Safari does not keep the cookie of an https shop on ht
 
 ## Run the image
 
+Every version from 3.2.1 on is published as an image, for amd64 and arm64:
+
 ```sh
-docker build -t mushop-storefront .
-docker run --rm -p 8091:8080 mushop-storefront
+docker run --rm -p 8091:8080 ghcr.io/junior/mushop-storefront
 ```
 
 The image has the pages and a small web server, and no API. Something in front of both has to send
@@ -63,6 +64,35 @@ a shop.
 - Port 8888 has the numbers of the web server, for your monitoring. Keep it to yourself.
 - It runs as any user but root, without any rights, and with a read-only file system if `/tmp` can be
   written.
+- GitHub signs where it comes from. This checks it:
+  `gh attestation verify oci://ghcr.io/junior/mushop-storefront:latest --repo junior/mushop-storefront`
+
+## Make your own image
+
+Change what you like, build it under a name of yours, and push it to your registry:
+
+```sh
+docker build -t docker.io/you/mushop-storefront:1.0 .
+docker push docker.io/you/mushop-storefront:1.0
+```
+
+Such an image fits the processor of the machine that builds it. If it has to run on another one, say so:
+`docker build --platform linux/amd64` makes one for most clusters, also on a Mac with Apple silicon.
+
+GitHub can do it for you, for both processors. Fork this repository and switch on its workflows under
+"Actions". Then push a tag with the version from `package.json` and a word of yours, like `v3.2.1-mine.1`,
+and the image is `ghcr.io/your-name/mushop-storefront:3.2.1-mine.1`. It comes only if all tests pass, and
+they know the texts of the pages. If others cannot get it, make it public in its settings on GitHub.
+
+## Run it in a cluster
+
+The files for Kubernetes are with the API, because the two belong together. Its
+[kubernetes.md](https://github.com/junior/mushop-api/blob/main/docs/kubernetes.md) goes from an empty
+cluster to the shop. Once that runs, this puts your image in the place of ours:
+
+```sh
+kubectl -n mushop set image deployment/mushop-storefront storefront=docker.io/you/mushop-storefront:1.0
+```
 
 ## Ask the helper
 
@@ -87,7 +117,7 @@ The version stands at the bottom of every page and, for scripts, at `/config.jso
 rollout, a canary or a service mesh. A version with `beta` in it also shows a banner at the top:
 
 ```sh
-docker run --rm -p 8092:8080 -e VERSION=3.3.0-beta.1 mushop-storefront
+docker run --rm -p 8092:8080 -e VERSION=3.3.0-beta.1 ghcr.io/junior/mushop-storefront
 ```
 
 From 3.0.0 on, two versions can answer on one address, because the script and the style sheet have the
@@ -141,5 +171,5 @@ at the top of `src/style.css`, the texts in `src/pages`, the greeting and the ex
 
 ## License
 
-Apache License 2.0, see [LICENSE](LICENSE). The file `/licenses.txt` in the image has the licenses of the
-packages that the pages use.
+Apache License 2.0, see [LICENSE](LICENSE). The file `/licenses.txt` in the image names it, and has the
+licenses of the packages that the pages use.

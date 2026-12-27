@@ -5,6 +5,9 @@ import shop from './package.json' with { type: 'json' };
 import { type PageName, pageAt, titles } from './src/titles.ts';
 
 const settings = JSON.stringify({ version: shop.version });
+const license = `MuShop is open source under the Apache License 2.0:
+https://github.com/junior/mushop-storefront/blob/main/LICENSE
+`;
 
 /** Every address gets the same small file, with the name and the title of its page. */
 const page = (html: string, name: PageName) =>
@@ -12,7 +15,7 @@ const page = (html: string, name: PageName) =>
     .replace('data-page="index"', `data-page="${name}"`)
     .replace(/<title>.*<\/title>/, `<title>${titles[name]}</title>`);
 
-/** The licenses of all packages in the pages. Only a build knows them, so "npm start" makes one for whoever asks. */
+/** What is behind "Licenses". Only a build knows all packages in the pages, so "npm start" makes one for whoever asks. */
 async function licenses() {
   const made = await build({ logLevel: 'error', build: { write: false } });
   const file = 'output' in made && made.output.find(({ fileName }) => fileName === 'licenses.txt');
@@ -33,6 +36,9 @@ const everyPage: Plugin = {
       for (const name of Object.keys(titles) as PageName[])
         if (name !== 'index') this.emitFile({ type: 'asset', fileName: `${name}.html`, source: page(html, name) });
       this.emitFile({ type: 'asset', fileName: 'config.json', source: settings });
+      const licenses = files['licenses.txt'];
+      if (licenses?.type === 'asset')
+        licenses.source = String(licenses.source).replace('# Licenses\n', `# Licenses\n\n${license}`);
     },
   },
 

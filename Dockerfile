@@ -13,6 +13,7 @@ FROM nginx/nginx-unprivileged:stable-alpine-slim@sha256:68069c02fe0c6c463c156022
 COPY --chmod=644 server/nginx.conf /etc/nginx/nginx.conf
 COPY --chmod=755 server/settings.sh /docker-entrypoint.d/40-settings.sh
 COPY --from=build /shop/dist /usr/share/nginx/html
+COPY LICENSE /licenses/mushop-storefront
 ARG version
 ENV VERSION=$version
 LABEL org.opencontainers.image.title="mushop-storefront" \

@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.2.1
+
+New:
+
+- From now on, every version is published as an image for amd64 and arm64,
+  `ghcr.io/junior/mushop-storefront`. It has a copy of the license.
+- The README says how to make an image of your own, by hand or with GitHub, and how to get it into a
+  cluster.
+
+Changed:
+
+- "Licenses" at the bottom of every page names the license of the shop itself first, and then those of the
+  packages in its pages.
+
 ## 3.2.0
 
 New:

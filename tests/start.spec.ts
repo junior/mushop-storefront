@@ -29,6 +29,7 @@ test('"npm start" has the settings and the licenses, too', async ({ request }) =
   const licenses = await request.get(`${shop}licenses.txt`);
   expect(licenses.status()).toBe(200);
   expect(licenses.headers()['content-type']).toContain('text/plain');
+  expect(await licenses.text()).toContain('MuShop is open source under the Apache License 2.0');
   for (const name of ['react', 'react-dom', 'scheduler'])
     expect(await licenses.text()).toMatch(new RegExp(`^## ${name} - [0-9]`, 'm'));
 });
