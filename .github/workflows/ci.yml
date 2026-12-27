@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call: # by the release
 
 permissions:
   contents: read
@@ -57,3 +58,13 @@ jobs:
           docker logs pages > pages.log
           grep -q '"GET /category.html HTTP' pages.log
           ! grep '"GET [^ ]*?' pages.log
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker buildx create --use
+      - run: docker buildx build --platform linux/amd64,linux/arm64 .
