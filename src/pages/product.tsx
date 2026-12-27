@@ -83,7 +83,9 @@ function Details({ product }: { product: api.Product }) {
 
 /** Others of the same category, then of the same department. If they cannot be loaded, the page is good without them. */
 function More({ product }: { product: api.Product }) {
-  const { data: all = [] } = useLoad(api.getProducts);
+  const { data: all, problem } = useLoad(api.getProducts);
+  // The footer waits for this, or its links would move away from under the pointer.
+  if (!all) return problem ? null : <div className="waiting" />;
   const close = all.filter((other) => other.categories.some((name) => product.categories.includes(name)));
   const near = toDepartments(all).filter((department) => department.products.some((other) => other.id === product.id));
   const others = new Set([...close, ...near.flatMap((department) => department.products)]);

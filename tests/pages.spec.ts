@@ -205,6 +205,16 @@ test('what is below the content comes together with it, so that nothing jumps', 
   await expect(button('Subscribe')(page)).toBeVisible();
 });
 
+test('what is below a product comes together with the products that are like it', async ({ page }) => {
+  const letGo = await holdBack(page, '**/api/catalogue?*');
+  await page.goto('/product.html?id=MU-301');
+  await expect(button('Add to cart: Morning Purr Brush')(page)).toBeVisible();
+  await expect(page.getByRole('contentinfo')).toBeHidden();
+  letGo();
+  await expect(heading('More like this')(page)).toBeVisible();
+  await expect(page.getByRole('contentinfo')).toBeVisible();
+});
+
 test('no link leads nowhere', async ({ page }) => {
   const found = new Set<string>();
   for (const { at, there = (page: Page) => page.getByRole('contentinfo') } of addresses.filter((a) => !a.customer)) {
