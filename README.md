@@ -87,13 +87,13 @@ The version stands at the bottom of every page and, for scripts, at `/config.jso
 rollout, a canary or a service mesh. A version with `beta` in it also shows a banner at the top:
 
 ```sh
-docker run --rm -p 8092:8080 -e VERSION=3.2.0-beta.1 mushop-storefront
+docker run --rm -p 8092:8080 -e VERSION=3.3.0-beta.1 mushop-storefront
 ```
 
 From 3.0.0 on, two versions can answer on one address, because the script and the style sheet have the
 same names in every version. A page can then get the script of one version and the style sheet of the
-other. So what is new can be missing or look wrong until all copies have the same version. Between 3.0.0
-and 3.1.0 that is the chat.
+other. So what is new can be missing or look wrong until all copies have the same version. Between 3.0 and
+3.1 that is the chat, and between 3.1 and 3.2 most of the look.
 
 ## Test it
 
