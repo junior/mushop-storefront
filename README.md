@@ -141,5 +141,5 @@ at the top of `src/style.css`, the texts in `src/pages`, the greeting and the ex
 
 ## License
 
-Apache License 2.0, see [LICENSE](LICENSE). The file `/licenses.txt` in the image has the licenses of the
-packages that the pages use.
+Apache License 2.0, see [LICENSE](LICENSE). The file `/licenses.txt` in the image names it, and has the
+licenses of the packages that the pages use.

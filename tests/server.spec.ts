@@ -121,8 +121,9 @@ test('/config.json has the version, and nobody keeps it', async ({ request }) =>
   expect((await answer.json()).version).toMatch(/^[\w.+-]+$/);
 });
 
-test('/licenses.txt has the licenses of what is in the script', async ({ request }) => {
+test('/licenses.txt has the licenses of the shop and of what is in the script', async ({ request }) => {
   const text = await (await request.get('/licenses.txt')).text();
+  expect(text).toMatch(/^# Licenses\n\nMuShop is open source under the Apache License 2\.0:\n/);
   for (const name of ['react', 'react-dom', 'scheduler']) expect(text).toContain(name);
   expect(text).toContain('Permission is hereby granted, free of charge');
 });
