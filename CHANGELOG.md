@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.2.2
+
+Fixed:
+
+- Products without a brand no longer make an empty line in the filter, under "Brand".
+
 ## 3.2.1
 
 New:
