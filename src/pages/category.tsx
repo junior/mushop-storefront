@@ -57,7 +57,7 @@ function Filtered({ products }: { products: api.Product[] }) {
   const [filter, setFilter] = useState(new URLSearchParams(location.search));
   const [open, setOpen] = useState(false);
   const [cleared, setCleared] = useState(0);
-  const [categories, brands] = [filter.getAll('only'), filter.getAll('brand')];
+  const [categories, brands] = [api.clean(filter.getAll('only')), api.clean(filter.getAll('brand'))];
   const read = (name: string) => filter.get(name)?.trim() ?? '';
   const [from, to, sort] = [read('from'), read('to'), read('sort')];
 
@@ -163,7 +163,7 @@ function Filtered({ products }: { products: api.Product[] }) {
 
 interface ChoiceProps {
   title: string;
-  /** One for each product, so that they can be counted. */
+  /** One for each product, so that they can be counted. It is empty for a product that has none. */
   values: string[];
   chosen: string[];
   choose: (chosen: string[]) => void;
@@ -171,11 +171,11 @@ interface ChoiceProps {
 
 function Choice({ title, values, chosen, choose }: ChoiceProps) {
   const names = [...new Set(values)].sort();
-  if (names.length < 2) return null;
+  if (names.length < 2) return null; // The empty name counts: the only brand is a choice if some products have none.
   return (
     <fieldset>
       <legend>{title}</legend>
-      {names.map((name) => (
+      {names.filter(Boolean).map((name) => (
         <label key={name} className="check">
           <input
             type="checkbox"

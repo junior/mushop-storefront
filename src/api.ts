@@ -243,7 +243,7 @@ export const getVersion = async (): Promise<string> => (await (await get('/confi
 
 interface ProductAnswer {
   id: string;
-  brand: string;
+  brand?: string;
   title: string;
   description: string;
   weight?: string;
@@ -255,14 +255,17 @@ interface ProductAnswer {
   category: string[] | null;
 }
 
+/** The names without blanks around them, and without the empty ones. */
+export const clean = (names: string[]) => names.map((name) => name.trim()).filter(Boolean);
+
 function toProduct(answer: ProductAnswer, { staticAssetPrefix }: Settings = {}): Product {
   const pictures = (staticAssetPrefix || '/api/catalogue/images').replace(/\/$/, '');
   const known = (text?: string) => (text === '0' ? undefined : text);
-  const categories = (answer.category ?? []).map((name) => name.trim()).filter(Boolean);
+  const categories = clean(answer.category ?? []);
   return {
     id: answer.id,
     title: answer.title,
-    brand: answer.brand,
+    brand: answer.brand?.trim() ?? '',
     description: answer.description,
     price: cents(answer.price),
     stock: answer.qty,
