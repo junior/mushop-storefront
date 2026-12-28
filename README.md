@@ -80,8 +80,8 @@ Such an image fits the processor of the machine that builds it. If it has to run
 `docker build --platform linux/amd64` makes one for most clusters, also on a Mac with Apple silicon.
 
 GitHub can do it for you, for both processors. Fork this repository and switch on its workflows under
-"Actions". Then push a tag with the version from `package.json` and a word of yours, like `v3.2.1-mine.1`,
-and the image is `ghcr.io/your-name/mushop-storefront:3.2.1-mine.1`. It comes only if all tests pass, and
+"Actions". Then push a tag with the version from `package.json` and a word of yours, like `v3.2.2-mine.1`,
+and the image is `ghcr.io/your-name/mushop-storefront:3.2.2-mine.1`. It comes only if all tests pass, and
 they know the texts of the pages. If others cannot get it, make it public in its settings on GitHub.
 
 ## Run it in a cluster

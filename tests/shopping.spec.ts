@@ -327,6 +327,22 @@ test.describe('the filter', () => {
     await expectProducts(page, 'Crumb Chaser Broom Set');
   });
 
+  test('has no line for products without a brand', async ({ page }) => {
+    const none: Record<string, object> = {
+      'MU-132': { brand: '' },
+      'MU-161': { brand: ' ' },
+      'MU-322': { brand: undefined },
+    };
+    await changeProducts(page, (all) => all.map((p) => ({ ...p, ...none[p.id] })));
+    await page.goto('/category.html?search=clean');
+    await openFilter(page);
+    const lines = page.getByRole('group', { name: 'Brand' }).getByRole('checkbox');
+    await expect(lines).toHaveCount(1);
+    await expect(lines).toHaveAccessibleName('Mu Home 2');
+    await lines.check();
+    await expect(count(page, '2 of 5 products')).toBeVisible();
+  });
+
   test('lets a choice be taken back', async ({ page }) => {
     await page.goto('/category.html');
     await openFilter(page);
@@ -451,8 +467,8 @@ test.describe('the filter', () => {
   });
 
   test('shows every product when its address makes no sense', async ({ page }) => {
-    for (const none of ['x', '+']) {
-      await page.goto(`/category.html?from=${none}&to=${none}&sort=${none}`);
+    for (const nonsense of ['from=x&to=x&sort=x', 'from=+&to=+&sort=+&only=+&brand=+']) {
+      await page.goto(`/category.html?${nonsense}`);
       await expect(count(page, '30 products')).toBeVisible();
     }
   });
@@ -1424,6 +1440,14 @@ test.describe('in an older shop', () => {
     await change(page, 'MU-301', { category: [' Brushes'] });
     await page.goto('/subcategory.html?category=Brushes');
     await expectProducts(page, 'Morning Purr Brush', 'Long Coat Slicker');
+  });
+
+  test('a brand can end with a blank', async ({ page }) => {
+    await change(page, 'MU-101', { brand: 'Mu Home ' });
+    for (const brand of ['Mu+Home', 'Mu+Home+']) {
+      await page.goto(`/category.html?brand=${brand}`);
+      await expect(count(page, '8 of 30 products')).toBeVisible();
+    }
   });
 });
 
