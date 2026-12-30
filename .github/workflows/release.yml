@@ -88,3 +88,16 @@ jobs:
           candidate=false
           [[ $version != *-* ]] || candidate=true
           gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md --prerelease="$candidate"
+
+  # On Docker Hub, too, if the settings name an account there. The release does not wait for it, and what is missing can
+  # be copied later: docker-hub.yml says how.
+  docker-hub:
+    needs: release
+    if: vars.DOCKERHUB_USERNAME != ''
+    permissions:
+      packages: read
+    uses: ./.github/workflows/docker-hub.yml
+    with:
+      version: ${{ github.ref_name }}
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

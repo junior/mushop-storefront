@@ -1,0 +1,106 @@
+name: Docker Hub
+
+# Copies a version from ghcr.io to Docker Hub just as it is, with its signature. Every release ends with this. By hand
+# it works for any version that is on ghcr.io, and a second time it copies only what is missing.
+#
+# It needs the images' repositories on Docker Hub, as public ones, and in the settings of this repository, under
+# "Secrets and variables" and "Actions":
+# - the variable DOCKERHUB_USERNAME, an account on Docker Hub. Without it, a release leaves Docker Hub out.
+# - the secret DOCKERHUB_TOKEN, a token of this account that may read and write
+# - the variable DOCKERHUB_NAMESPACES, like "you your-team", if the images belong to others than this account
+on:
+  workflow_call: # by the release
+    inputs:
+      version:
+        type: string
+        required: true
+    secrets:
+      DOCKERHUB_TOKEN:
+        required: false # the job says it if this is missing
+  workflow_dispatch:
+    inputs:
+      version:
+        description: A version that is on ghcr.io, like 3.2.2
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: docker-hub # two at a time could give "latest" to the older version
+      queue: max # and none of those that wait is dropped
+    permissions:
+      packages: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      IMAGES: mushop-storefront
+    steps:
+      # Its checksum stands beside the file at github.com/regclient/regclient/releases
+      - name: Get regctl, which can copy an image with its signature
+        run: |
+          curl -fsSL --retry 5 -o regctl \
+            https://github.com/regclient/regclient/releases/download/v0.12.1/regctl-linux-amd64
+          sha256sum --check <<< "8dce4cda2c628b0eda89665f7dbaf7fbbeeef0a9cd4b248a31d310ecad447fe6  regctl"
+          chmod +x regctl
+      - name: Copy
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          NAMESPACES: ${{ vars.DOCKERHUB_NAMESPACES || vars.DOCKERHUB_USERNAME }}
+        run: |
+          stop() { echo "::error::$1"; exit 1; }
+          trap 'echo "::error::The copy stopped. The lines above say why. It can be started again at any time."' ERR
+          # The digest that a registry has under a name, or nothing if it has none
+          digest() {
+            ./regctl image digest "$1" 2> said || grep -q "not found" said || { cat said; return 1; } >&2
+          }
+
+          version=${VERSION#v} release=$GITHUB_REPOSITORY/.github/workflows/release.yml
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || stop "This needs a version like 3.2.2."
+          [[ $USERNAME && $TOKEN ]] || stop "The variable DOCKERHUB_USERNAME or the secret DOCKERHUB_TOKEN is missing."
+          docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
+          docker login --username "$USERNAME" --password-stdin <<< "$TOKEN" ||
+            stop "No sign-in at Docker Hub. If it was refused above, the name or the token is not valid."
+
+          # Every check comes first, so nothing is copied if something is wrong with one of the images
+          copies=()
+          for image in $IMAGES; do
+            from=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$image
+            wanted=$(digest "$from:$version")
+            [[ $wanted ]] || stop "$from has no version $version."
+            for namespace in $NAMESPACES; do
+              to=$namespace/${image##*/}
+              # A copy would make a missing repository, but a private one
+              page=https://hub.docker.com/v2/repositories/$to/
+              status=$(curl -sS --retry 5 -o /dev/null -w '%{http_code}' "$page")
+              [[ $status == 200 ]] || stop "Docker Hub says $status for $to. Is there a public repository?"
+              # A version that people have already must not change
+              there=$(digest "docker.io/$to:$version")
+              [[ -z $there || $there == "$wanted" ]] || stop "Docker Hub has another image as $to:$version."
+            done
+            # The short version and "latest" get what they are on ghcr.io now, so an old version cannot take them back
+            for tag in "$version" "${version%.*}" latest; do
+              now=$(digest "$from:$tag")
+              [[ $now ]] || continue # a candidate has no short version, and a chart has only the full one
+              # Did the release of this repository sign it, and is the signature there to be copied?
+              gh attestation verify "oci://$from@$now" --bundle-from-oci \
+                --repo "$GITHUB_REPOSITORY" --signer-workflow "$release"
+              for namespace in $NAMESPACES; do
+                copies+=("$from@$now docker.io/$namespace/${image##*/}:$tag")
+              done
+            done
+          done
+
+          for copy in "${copies[@]}"; do
+            read -r source target <<< "$copy"
+            ./regctl image copy --referrers "$source" "$target" ||
+              stop "$target is not complete. If it says unauthorized above, DOCKERHUB_TOKEN may not write there."
+          done
