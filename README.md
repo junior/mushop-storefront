@@ -54,6 +54,8 @@ Every version from 3.2.1 on is published as an image, for amd64 and arm64:
 docker run --rm -p 8091:8080 ghcr.io/junior/mushop-storefront
 ```
 
+From 3.2.2 on, the same image is on Docker Hub, as `mushop/mushop-storefront`.
+
 The image has the pages and a small web server, and no API. Something in front of both has to send
 `/api` to the API and everything else here. The MuShop API can do that itself: stop it and start it again
 with `MUSHOP_STOREFRONT=http://localhost:8091 go run .`, and the shop is at http://localhost:8080. A
@@ -83,6 +85,11 @@ GitHub can do it for you, for both processors. Fork this repository and switch o
 "Actions". Then push a tag with the version from `package.json` and a word of yours, like `v3.2.2-mine.1`,
 and the image is `ghcr.io/your-name/mushop-storefront:3.2.2-mine.1`. It comes only if all tests pass, and
 they know the texts of the pages. If others cannot get it, make it public in its settings on GitHub.
+
+For Docker Hub as well, make a public repository `mushop-storefront` there, and a token that may read and
+write. Then open "Secrets and variables" and "Actions" in the settings of your fork. Add the token as the
+secret `DOCKERHUB_TOKEN`, and your name on Docker Hub as the variable `DOCKERHUB_USERNAME`. For a version that
+is out already, run the workflow "Docker Hub" under "Actions".
 
 ## Run it in a cluster
 

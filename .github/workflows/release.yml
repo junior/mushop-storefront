@@ -31,12 +31,21 @@ jobs:
         with:
           persist-credentials: false
       - name: Does the tag fit?
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           stop() { echo "::error::$1"; exit 1; }
           [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || stop "A release needs a tag like v3.3.0 or v3.3.0-rc.1."
           version=${TAG#v} version=${version%%-*}
           [ "$(jq -r .version package.json)" = "$version" ] || stop "package.json does not have the version $version."
           [ "$(grep -m1 '^## ' CHANGELOG.md)" = "## $version" ] || stop "The newest section of CHANGELOG.md is not ## $version."
+          # Otherwise a second run of an old release would take "latest" back to it.
+          releases=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          ! grep -qxF "$TAG" <<< "$releases" || stop "There is a release $TAG already."
+          if [[ $TAG != *-* ]]; then
+            newest=$(grep -xE 'v[0-9.]+' <<< "$releases"$'\n'"$TAG" | sort -V | tail -n 1)
+            [ "$TAG" = "$newest" ] || stop "There is a newer release already, $newest."
+          fi
       - name: Build and publish
         id: build
         env:
@@ -79,3 +88,16 @@ jobs:
           candidate=false
           [[ $version != *-* ]] || candidate=true
           gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md --prerelease="$candidate"
+
+  # On Docker Hub, too, if the settings name an account there. The release does not wait for it, and what is missing can
+  # be copied later: docker-hub.yml says how.
+  docker-hub:
+    needs: release
+    if: vars.DOCKERHUB_USERNAME != ''
+    permissions:
+      packages: read
+    uses: ./.github/workflows/docker-hub.yml
+    with:
+      version: ${{ github.ref_name }}
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
