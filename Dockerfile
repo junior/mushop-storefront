@@ -9,7 +9,7 @@ RUN npm run build \
   && chmod -R a+rX dist
 
 # The digest names one build of the web server. Dependabot proposes the next one.
-FROM nginx/nginx-unprivileged:stable-alpine-slim@sha256:68069c02fe0c6c463c156022a2f082488504adef547c2423e94e01e1d92646fd
+FROM nginx/nginx-unprivileged:stable-alpine-slim@sha256:724b24441f3c0fd23b91bfcdb046038729a8662826745c1ef6e450fea87573c9
 COPY --chmod=644 server/nginx.conf /etc/nginx/nginx.conf
 COPY --chmod=755 server/settings.sh /docker-entrypoint.d/40-settings.sh
 COPY --from=build /shop/dist /usr/share/nginx/html
